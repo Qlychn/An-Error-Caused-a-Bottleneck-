@@ -1,0 +1,18 @@
+{
+  "problem": "Admin check fails for real admins",
+  "acceptRateChange": -0.25,
+  "reward": 0.32,
+  "maxWrong": 2,
+  "code": [
+    "String role = user.getRole();",
+    "if (role == \"admin\") {",
+    "    openAdminPanel();",
+    "}"
+  ],
+  "solutions": [
+    { "text": "Use role.equals(\"admin\")", "correct": true,  "lines": [2, 2] },
+    { "text": "Use \"admin\".equals(role)", "correct": true,  "lines": [2, 2] },
+    { "text": "Use = instead of ==",        "correct": false, "lines": [2, 2] },
+    { "text": "Cast role to Object",        "correct": false, "lines": [1, 1] }
+  ]
+}

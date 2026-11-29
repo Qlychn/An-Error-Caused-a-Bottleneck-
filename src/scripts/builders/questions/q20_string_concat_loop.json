@@ -1,0 +1,18 @@
+{
+  "problem": "Building the log is extremely slow",
+  "acceptRateChange": -0.20,
+  "reward": 0.25,
+  "maxWrong": 2,
+  "code": [
+    "String log = \"\";",
+    "for (int i = 0; i < 100000; i++) {",
+    "    log += i + \",\";",
+    "}"
+  ],
+  "solutions": [
+    { "text": "Use a StringBuilder",         "correct": true,  "lines": [1, 4] },
+    { "text": "Use String.join or a stream", "correct": true,  "lines": [2, 4] },
+    { "text": "Use a smaller loop",          "correct": false, "lines": [2, 2] },
+    { "text": "Declare log as final",        "correct": false, "lines": [1, 1] }
+  ]
+}

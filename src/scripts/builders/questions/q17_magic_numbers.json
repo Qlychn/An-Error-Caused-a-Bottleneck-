@@ -1,0 +1,17 @@
+{
+  "problem": "Nobody knows what these numbers mean",
+  "acceptRateChange": -0.10,
+  "reward": 0.13,
+  "maxWrong": 2,
+  "code": [
+    "if (hp < 17) {",
+    "    flash(0.35, 4);",
+    "}"
+  ],
+  "solutions": [
+    { "text": "Move values to named constants",     "correct": true,  "lines": [1, 2] },
+    { "text": "Load the values from a config file", "correct": true,  "lines": [1, 2] },
+    { "text": "Round the numbers",                  "correct": false, "lines": [1, 2] },
+    { "text": "Use shorter variable names",         "correct": false, "lines": [1, 1] }
+  ]
+}

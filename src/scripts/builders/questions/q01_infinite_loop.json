@@ -1,0 +1,19 @@
+{
+  "problem": "Game freezes: a loop never ends",
+  "acceptRateChange": -0.30,
+  "reward": 0.38,
+  "maxWrong": 2,
+  "code": [
+    "int i = 0;",
+    "while (i < 10) {",
+    "    process(i);",
+    "}",
+    "done();"
+  ],
+  "solutions": [
+    { "text": "Add i++ inside the loop", "correct": true,  "lines": [3, 3] },
+    { "text": "Use a for loop instead",  "correct": true,  "lines": [1, 4] },
+    { "text": "Change < to <=",          "correct": false, "lines": [2, 2] },
+    { "text": "Add a Thread.sleep()",    "correct": false, "lines": [3, 3] }
+  ]
+}

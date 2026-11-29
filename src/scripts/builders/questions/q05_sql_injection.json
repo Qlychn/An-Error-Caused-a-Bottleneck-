@@ -1,0 +1,17 @@
+{
+  "problem": "Attackers can read the whole user table",
+  "acceptRateChange": -0.40,
+  "reward": 0.50,
+  "maxWrong": 2,
+  "code": [
+    "String name = request.getParam(\"name\");",
+    "String sql = \"SELECT * FROM users WHERE name='\" + name + \"'\";",
+    "db.execute(sql);"
+  ],
+  "solutions": [
+    { "text": "Use a PreparedStatement",  "correct": true,  "lines": [2, 3] },
+    { "text": "Validate the input",       "correct": true,  "lines": [1, 1] },
+    { "text": "Hide the sql variable",    "correct": false, "lines": [2, 2] },
+    { "text": "Make the query lowercase", "correct": false, "lines": [2, 2] }
+  ]
+}

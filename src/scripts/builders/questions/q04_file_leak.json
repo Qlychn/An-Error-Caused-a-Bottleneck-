@@ -1,0 +1,18 @@
+{
+  "problem": "Too many open files after a few hours",
+  "acceptRateChange": -0.25,
+  "reward": 0.32,
+  "maxWrong": 2,
+  "code": [
+    "FileReader fr = new FileReader(path);",
+    "BufferedReader br = new BufferedReader(fr);",
+    "String line = br.readLine();",
+    "process(line);"
+  ],
+  "solutions": [
+    { "text": "Use try-with-resources",       "correct": true,  "lines": [1, 4] },
+    { "text": "Call br.close() in finally",   "correct": true,  "lines": [2, 4] },
+    { "text": "Set fr = null at the end",     "correct": false, "lines": [1, 1] },
+    { "text": "Ignore it, the GC handles it", "correct": false, "lines": [1, 4] }
+  ]
+}

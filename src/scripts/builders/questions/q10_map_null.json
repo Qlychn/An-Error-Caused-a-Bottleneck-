@@ -1,0 +1,17 @@
+{
+  "problem": "NullPointerException when a player has no score",
+  "acceptRateChange": -0.25,
+  "reward": 0.32,
+  "maxWrong": 2,
+  "code": [
+    "Map<String, Integer> scores = loadScores();",
+    "int best = scores.get(player);",
+    "show(best);"
+  ],
+  "solutions": [
+    { "text": "Check containsKey first",      "correct": true,  "lines": [2, 2] },
+    { "text": "Use getOrDefault(player, 0)",  "correct": true,  "lines": [2, 2] },
+    { "text": "Wrap it in catch (Exception)", "correct": false, "lines": [2, 3] },
+    { "text": "Make scores final",            "correct": false, "lines": [1, 1] }
+  ]
+}
