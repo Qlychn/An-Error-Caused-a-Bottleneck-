@@ -13,9 +13,12 @@ import scripts.control.MainMenuUI;
 import scripts.control.InGameUI;
 import scripts.game.gameObjects.PlaceholderNode;
 import scripts.game.gameObjects.User;
+import scripts.builders.CutsceneBuilder;
+import scripts.builders.CutsceneBuilder.DialogueCutscene;
 
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.ui.*;
+
 // The use of most imports were found out through the official libGDX wiki/documemtation and gitHub
  
  

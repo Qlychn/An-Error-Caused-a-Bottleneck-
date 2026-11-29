@@ -1,5 +1,7 @@
-package scripts.stages;
+// package scripts.stages;
 
-public class testStage1 {
+// import scripts.builders.GameStage;
+
+// public class testStage1 extends GameStage{
     
-}
+// }

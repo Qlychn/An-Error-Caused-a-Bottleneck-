@@ -37,8 +37,8 @@ public class InGameUI {
     private Skin inGameUIBGControlUp;
     boolean showing = false;
 
-    private TextButton nodesButton, usersButton, errorsButton, menuButton;
-
+    private ImageButton slot1, slot2, slot3, slot4, slot5, slot6, slot7, slot8;
+    private ImageButton[] avalableNodes = new ImageButton[8];
 
     public InGameUI(Stage stage) {
         this.inGameUIStage = stage;
@@ -91,10 +91,14 @@ public class InGameUI {
 
         inGameUITable = new Table();
         inGameUITable.align(Align.bottom);
-        inGameUITable.add(nodesButton).width(90).height(90).pad(0, 15, 3,15);
-        inGameUITable.add(usersButton).width(90).height(90).pad(0, 15, 3,15);
-        inGameUITable.add(errorsButton).width(90).height(90).pad(0, 15, 3,15);
-        inGameUITable.add(menuButton).width(90).height(90).pad(0, 15, 3,15);
+        inGameUITable.add(slot1).width(90).height(90).pad(0, 15, 3,15);
+        inGameUITable.add(slot2).width(90).height(90).pad(0, 15, 3,15);
+        inGameUITable.add(slot3).width(90).height(90).pad(0, 15, 3,15);
+        inGameUITable.add(slot4).width(90).height(90).pad(0, 15, 3,15);
+        inGameUITable.add(slot5).width(90).height(90).pad(0, 15, 3,15);
+        inGameUITable.add(slot6).width(90).height(90).pad(0, 15, 3,15);
+        inGameUITable.add(slot7).width(90).height(90).pad(0, 15, 3,15);
+        inGameUITable.add(slot8).width(90).height(90).pad(0, 15, 3,15);
         inGameUITable.setFillParent(true);
         inGameUITable.setDebug(true);
 
