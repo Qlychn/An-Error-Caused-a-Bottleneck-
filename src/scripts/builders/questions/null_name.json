@@ -1,0 +1,16 @@
+{
+  "problem": "NullPointerException on login",
+  "acceptRateChange": -0.25,
+  "reward": 0.12,
+  "code": [
+    "String name = user.getName();",
+    "int length = name.length();",
+    "greet(name);"
+  ],
+  "solutions": [
+    { "text": "Check name != null first",       "correct": true,  "lines": [1, 2] },
+    { "text": "Default to \"guest\" if null",    "correct": true,  "lines": [1, 1] },
+    { "text": "Wrap it in catch (Throwable)",   "correct": false, "lines": [1, 3] },
+    { "text": "Make name static",               "correct": false }
+  ]
+}
