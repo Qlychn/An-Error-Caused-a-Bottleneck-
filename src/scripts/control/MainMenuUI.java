@@ -3,16 +3,20 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.backends.lwjgl3.Lwjgl3Graphics;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.TextureAtlas;
+import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.Stage;
+import com.badlogic.gdx.scenes.scene2d.ui.ImageButton;
 import com.badlogic.gdx.scenes.scene2d.ui.SelectBox;
 import com.badlogic.gdx.scenes.scene2d.ui.Skin;
 import com.badlogic.gdx.scenes.scene2d.ui.Slider;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton.TextButtonStyle;
 import com.badlogic.gdx.utils.Align;
+import java.io.File;
 
+import scripts.builders.GameStage;
 import scripts.game.Game;
 
 import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
@@ -23,7 +27,8 @@ public class MainMenuUI {
     private final Stage uiStage;
     private Table mainMenuTable;
     private Table optionsTable;
-    private LibraryUI libraryUI;
+    private Table libraryTable;
+    private Table stageSelectTable;
     boolean showing = true;
 
     private int masterVol = 100;    
@@ -33,25 +38,22 @@ public class MainMenuUI {
     private SelectBox<String> monitorSelect;
     private TextButton startButton, libraryButton, optionsButton, exitButton;
     private TextButton masterVolButton, sfxVolButton, musicVolButton, windowedButton, fullScreenButton, backButton;
+    private TextButton errorsButton, usersButton, nodesButton, libraryBackButton; 
 
+    private StageSelectUI stageSelectUI;
 
     Skin skin;
 
-<<<<<<< Updated upstream:src/scripts/control/MainMenuUI.java
     public MainMenuUI(Stage stage) {
-=======
-    
-    public MainMenuUI(Stage stage, BitmapFont font) {
->>>>>>> Stashed changes:src/MainMenuUI.java
         this.uiStage = stage;
 
         skin = new Skin(Gdx.files.internal("src/assets/skin/skin.json"));
 
-        initOptionsMenu();
+        skin = new Skin(Gdx.files.internal("src/assets/skin/skin.json"));
 
-        libraryUI = new LibraryUI(uiStage, font, skin, () -> {
-        uiStage.addActor(mainMenuTable);
-        });
+        initOptionsMenu();
+        initLibrary();
+        stageSelectUI = new StageSelectUI(uiStage, skin, this);
 
         startButton = new TextButton("Start", skin);
         libraryButton = new TextButton("Library", skin);
@@ -61,9 +63,9 @@ public class MainMenuUI {
         startButton.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
-                unloadMainMenu();
                 unloadOptionsMenu();
-                Game.inGameUI.hideInGameUI();
+                unloadLibrary();
+                stageSelectUI.loadStageSelect();
             }
         });
 
@@ -133,7 +135,7 @@ public class MainMenuUI {
         Slider masterVolSlider = new Slider(0, 100, 1, false, skin);
         Slider sfxVolSlider = new Slider(0, 100, 1, false, skin);
         Slider musicVolSlider = new Slider(0, 100, 1, false, skin);
-        
+
 
         masterVolSlider.setValue(masterVol);
         sfxVolSlider.setValue(sfxVol);
@@ -228,13 +230,14 @@ public class MainMenuUI {
 
     public void loadOptionsMenu(){
         uiStage.addActor(optionsTable);
+        stageSelectUI.unloadStageSelect();
     }
 
     public void unloadOptionsMenu(){
         optionsTable.remove();
     }
 
-<<<<<<< Updated upstream:src/scripts/control/MainMenuUI.java
+    
     public void initLibrary(){
 
         errorsButton = new TextButton("Errors", skin);
@@ -258,20 +261,13 @@ public class MainMenuUI {
         libraryTable.add(libraryBackButton).width(200).height(100).pad(10).colspan(3);
         libraryTable.setFillParent(true);
         libraryTable.setDebug(true);
-=======
->>>>>>> Stashed changes:src/MainMenuUI.java
 
-    public void loadLibrary() {
-    mainMenuTable.remove();
-    optionsTable.remove();
-    libraryUI.load();
     }
 
-    public void unloadLibrary() {
-    libraryUI.unload();
-    uiStage.addActor(mainMenuTable);
+    public void unloadLibrary(){
+        libraryTable.remove();
+        uiStage.addActor(mainMenuTable);
     }
-
 
     public void loadMainMenu(){
         Game.multiplexer.removeProcessor(Game.inputHandler);
@@ -280,32 +276,28 @@ public class MainMenuUI {
         showing = true;
     }
 
+    public void loadLibrary(){
+        uiStage.addActor(libraryTable);
+        mainMenuTable.remove();
+        optionsTable.remove();
+        stageSelectUI.unloadStageSelect();
+    }
+
     public void unloadMainMenu(){
         Game.multiplexer.removeProcessor(Game.mainMenuUIStage);
         Game.multiplexer.addProcessor(Game.inputHandler);
         mainMenuTable.remove();
+        stageSelectUI.unloadStageSelect();
+        optionsTable.remove();
         showing = false;
     }
 
     public boolean isLoaded(){
         return showing;
     }
-<<<<<<< Updated upstream:src/scripts/control/MainMenuUI.java
 
     public void dispose(){
+        stageSelectUI.dispose();
         skin.dispose();
     }
-=======
-<<<<<<< Updated upstream:src/MainMenuUI.java
-=======
-
-    public void dispose(){
-        skin.remove("Placeholder", BitmapFont.class);
-        skin.dispose();
-        if (libraryUI != null) {
-            libraryUI.dispose();
-        }
-    }
->>>>>>> Stashed changes:src/scripts/control/MainMenuUI.java
->>>>>>> Stashed changes:src/MainMenuUI.java
 }

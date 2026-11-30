@@ -10,22 +10,15 @@ import com.badlogic.gdx.utils.viewport.ExtendViewport;
 import scripts.control.CamControls;
 import scripts.control.InputHandler;
 import scripts.control.MainMenuUI;
-<<<<<<< Updated upstream
 import scripts.control.InGameUI;
 import scripts.game.gameObjects.PlaceholderNode;
 import scripts.game.gameObjects.User;
+import scripts.builders.CutsceneBuilder;
+import scripts.builders.CutsceneBuilder.DialogueCutscene;
 
 import com.badlogic.gdx.scenes.scene2d.Stage;
-=======
-import scripts.game.gameObjects.PlaceholderNode;
-import scripts.game.gameObjects.User;
-import scripts.game.gameObjects.CutsceneBuilder;
-
-import com.badlogic.gdx.scenes.scene2d.Actor;
-import com.badlogic.gdx.scenes.scene2d.Stage;
-import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
->>>>>>> Stashed changes
 import com.badlogic.gdx.scenes.scene2d.ui.*;
+
 // The use of most imports were found out through the official libGDX wiki/documemtation and gitHub
  
  
@@ -37,28 +30,19 @@ public class Game implements ApplicationListener {
     private OrthographicCamera uiCamera;
     
     private User playerUser;
-<<<<<<< Updated upstream
     public static MainMenuUI mainMenu;
     public static InGameUI inGameUI;
-=======
-    public static MainMenuUI menu;
->>>>>>> Stashed changes
     public static InputHandler inputHandler;
     public static InputMultiplexer multiplexer;
  
  
     public static ExtendViewport gameViewport;
     public static ExtendViewport mainMenuViewport;
-<<<<<<< Updated upstream
     public static ExtendViewport inGameUIViewport;
  
     public static Stage mainMenuUIStage;
     public static Stage inGameUIStage;
 
-=======
- 
-    public static Stage uiStage;
->>>>>>> Stashed changes
     private Texture node;
     private TextButton exit;                 // background, nodes, links (see GameWorld.java)
  
@@ -75,10 +59,7 @@ public class Game implements ApplicationListener {
  
         gameViewport = new ExtendViewport(gameResolution[0], gameResolution[1], playCamera);
         mainMenuViewport = new ExtendViewport(gameResolution[0], gameResolution[1], uiCamera);
-<<<<<<< Updated upstream
         inGameUIViewport = new ExtendViewport(gameResolution[0], gameResolution[1], uiCamera);
-=======
->>>>>>> Stashed changes
  
         playCamera.position.set(WORLD_WIDTH / 2f, WORLD_HEIGHT / 2f, 0);
         playCamera.zoom = baseGameZoom;
@@ -89,7 +70,6 @@ public class Game implements ApplicationListener {
         font = new BitmapFont();
         font.getData().setScale(3f);
  
-<<<<<<< Updated upstream
         mainMenuUIStage = new Stage(mainMenuViewport, batch);
         inGameUIStage = new Stage(inGameUIViewport, batch);
         
@@ -103,69 +83,32 @@ public class Game implements ApplicationListener {
         mainMenu = new MainMenuUI(mainMenuUIStage);
         inGameUI = new InGameUI(inGameUIStage);
         mainMenu.loadMainMenu();
-=======
-        uiStage = new Stage(mainMenuViewport, batch);
-        
-        inputHandler = new InputHandler();
-        multiplexer = new InputMultiplexer();
-        Gdx.input.setInputProcessor(multiplexer);;
- 
-        //playerUser = new User("Player", 100f, 1f, 0.1f, 5f);
-        node = new Texture("src/assets/placeholderNode.png");
- 
-        menu = new MainMenuUI(uiStage, font);
-        menu.loadMainMenu();
 
-        TextButton startButton = findStartButton(uiStage.getRoot());
-        if (startButton != null) {
-            startButton.addListener(new ChangeListener() {
-                @Override
-                public void changed(ChangeEvent event, Actor actor) {
-                    menu.unloadMainMenu();
-                    menu.unloadOptionsMenu();
-
-                    CutsceneBuilder.DialogueCutscene intro = new CutsceneBuilder(Game.uiStage, font)
-                        .setInitialBackground("src/assets/CatThumb.png")
-                        .addStep("System", "Initializing stage...")
-                        .addStep("Operator", "Ready.")
-                        .onComplete(() -> {
-                            if (!Game.multiplexer.getProcessors().contains(Game.inputHandler, true)) {
-                                Game.multiplexer.addProcessor(Game.inputHandler);
-                            }
-                        })
-                        .build();
-
-                    intro.start();
-                }
-            });
-        }
+CutsceneBuilder.DialogueCutscene cutscene = new CutsceneBuilder(inGameUIStage, font) // from what i understood, this can be put anywhere, if in game.java itll act as an intro, if Mainmenu then you can connect it to start. 
+    .setInitialBackground("src/assets/CatThumb.png")          // this one is the starting background of the scene
+    .setSkippable(true)                           // this one shows/hides the "Skip >>" button
+    .addStep("A lone narrator line with no speaker.")       // addstep has like 4 stuff seen below
+    .addStep("System", "Alert: Anomaly detected.")         // the name of like the character or the speaker, dialogue text, background ng text, and character portrait
+    .addStep(
+        "Operator",
+        "I'm on it.",
+        "src/assets/CatThumb.png",  
+        "src/assets/placeholderUser.png"
+    )
+    .onComplete(() -> {
+        // Runs automatically once the last line finishes or "Skip >>" is clicked
+        Game.multiplexer.addProcessor(Game.inputHandler);
+    })
+    .build();
+    cutscene.start(); // this one creates a reusable scene in uistage and won't start unless you call .start
     }
 
-    private TextButton findStartButton(com.badlogic.gdx.scenes.scene2d.Group group) {
-        for (Actor actor : group.getChildren()) {
-            if (actor instanceof TextButton) {
-                String text = ((TextButton) actor).getText().toString();
-                if (text.equalsIgnoreCase("Start") || text.equalsIgnoreCase("Start Game")) {
-                    return (TextButton) actor;
-                }
-            }
-            if (actor instanceof com.badlogic.gdx.scenes.scene2d.Group) {
-                TextButton button = findStartButton((com.badlogic.gdx.scenes.scene2d.Group) actor);
-                if (button != null) return button;
-            }
-        }
-        return null;
->>>>>>> Stashed changes
-    }
  
     @Override
     public void resize(int width, int height) {
         gameViewport.update(width, height, false);
         mainMenuViewport.update(width, height, true);
-<<<<<<< Updated upstream
         inGameUIViewport.update(width, height, true);
-=======
->>>>>>> Stashed changes
         //if (menu != null) menu.resize(width, height);
     }
  
@@ -186,16 +129,11 @@ public class Game implements ApplicationListener {
         batch.end();
  
         mainMenuViewport.apply();
-<<<<<<< Updated upstream
         inGameUIViewport.apply();
         mainMenuUIStage.act(Gdx.graphics.getDeltaTime());
         mainMenuUIStage.draw();
         inGameUIStage.act(Gdx.graphics.getDeltaTime());
         inGameUIStage.draw();
-=======
-        uiStage.act(Gdx.graphics.getDeltaTime());
-        uiStage.draw();
->>>>>>> Stashed changes
  
     }
  
@@ -217,12 +155,8 @@ public class Game implements ApplicationListener {
         if (font != null) font.dispose();
         if (node != null) node.dispose(); 
         if (playerUser != null) playerUser.dispose();
-<<<<<<< Updated upstream
         if (mainMenuUIStage != null) mainMenuUIStage.dispose();
         if (inGameUIStage != null) inGameUIStage.dispose();
-=======
-        if (uiStage != null) uiStage.dispose();
->>>>>>> Stashed changes
         PlaceholderNode.disposeTexture(); // ADDED to dispose texture after the game is closed, kek
     }
 }

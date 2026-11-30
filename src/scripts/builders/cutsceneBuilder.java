@@ -3,6 +3,7 @@ package scripts.builders;
 // and from copying how the MainMenuBuilder.java was done, since it is a similar builder class
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
+import com.badlogic.gdx.InputProcessor;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
@@ -24,8 +25,9 @@ import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.Array;
 
 import scripts.game.Game;
+import com.badlogic.gdx.InputProcessor;
 
-class CutsceneBuilder {
+public class CutsceneBuilder {
 
     public static class DialogueStep {
         public final String speaker;
@@ -51,6 +53,8 @@ class CutsceneBuilder {
         private final Array<DialogueStep> steps;
         private final Array<Texture> ownedTextures;
         private final Runnable onComplete;
+
+        private final Array<InputProcessor> savedProcessors = new Array<>();
 
         private int dialogueSequence = 0;
         private boolean active = false;
@@ -84,10 +88,10 @@ class CutsceneBuilder {
             active = true;
             dialogueSequence = 0;
 
-            Game.multiplexer.removeProcessor(Game.inputHandler);
-            if (!Game.multiplexer.getProcessors().contains(uiStage, true)) {
-                Game.multiplexer.addProcessor(uiStage);
-            }
+            savedProcessors.clear();
+            savedProcessors.addAll(Game.multiplexer.getProcessors());
+            Game.multiplexer.clear();
+            Game.multiplexer.addProcessor(uiStage);
 
             uiStage.addActor(rootTable);
             uiStage.setKeyboardFocus(rootTable);
@@ -130,6 +134,12 @@ class CutsceneBuilder {
             active = false;
             rootTable.remove();
             dispose();
+
+            Game.multiplexer.clear();
+            for (InputProcessor p : savedProcessors) {
+                Game.multiplexer.addProcessor(p);
+            }
+            savedProcessors.clear();
 
             if (onComplete != null) {
                 onComplete.run();
