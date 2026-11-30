@@ -9,25 +9,25 @@ import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.InputListener;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.ui.Image;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.Label.LabelStyle;
+import com.badlogic.gdx.scenes.scene2d.ui.Stack;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton.TextButtonStyle;
 import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
-import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.Array;
 
 import scripts.game.Game;
-import com.badlogic.gdx.InputProcessor;
 
-public class CutsceneBuilder {
+class CutsceneBuilder {
 
     public static class DialogueStep {
         public final String speaker;
@@ -45,7 +45,8 @@ public class CutsceneBuilder {
 
     public static class DialogueCutscene {
         private final Stage uiStage;
-        private final Table rootTable;
+        private final Actor rootActor;
+        private final Table inputTable;
         private final Image bgImage;
         private final Image portraitImage;
         private final Label speakerLabel;
@@ -54,14 +55,14 @@ public class CutsceneBuilder {
         private final Array<Texture> ownedTextures;
         private final Runnable onComplete;
 
-        private final Array<InputProcessor> savedProcessors = new Array<>();
-
+        private boolean hadInputHandler = false;
         private int dialogueSequence = 0;
         private boolean active = false;
 
         private DialogueCutscene(
                 Stage uiStage,
-                Table rootTable,
+                Actor rootActor,
+                Table inputTable,
                 Image bgImage,
                 Image portraitImage,
                 Label speakerLabel,
@@ -70,7 +71,8 @@ public class CutsceneBuilder {
                 Array<Texture> ownedTextures,
                 Runnable onComplete) {
             this.uiStage = uiStage;
-            this.rootTable = rootTable;
+            this.rootActor = rootActor;
+            this.inputTable = inputTable;
             this.bgImage = bgImage;
             this.portraitImage = portraitImage;
             this.speakerLabel = speakerLabel;
@@ -88,13 +90,19 @@ public class CutsceneBuilder {
             active = true;
             dialogueSequence = 0;
 
-            savedProcessors.clear();
-            savedProcessors.addAll(Game.multiplexer.getProcessors());
-            Game.multiplexer.clear();
-            Game.multiplexer.addProcessor(uiStage);
+            if (Game.multiplexer != null) {
+                hadInputHandler = Game.inputHandler != null
+                        && Game.multiplexer.getProcessors().contains(Game.inputHandler, true);
+                Game.multiplexer.removeProcessor(Game.inputHandler);
+                if (!Game.multiplexer.getProcessors().contains(uiStage, true)) {
+                    Game.multiplexer.addProcessor(0, uiStage);
+                }
+            }
 
-            uiStage.addActor(rootTable);
-            uiStage.setKeyboardFocus(rootTable);
+            if (!rootActor.hasParent()) {
+                uiStage.addActor(rootActor);
+            }
+            uiStage.setKeyboardFocus(inputTable);
             applyStep(steps.get(0));
         }
 
@@ -115,11 +123,16 @@ public class CutsceneBuilder {
             if (step.bgPath != null) {
                 Texture tex = loadTexture(step.bgPath);
                 bgImage.setDrawable(new TextureRegionDrawable(new TextureRegion(tex)));
+                bgImage.setVisible(true);
             }
+
             if (step.portraitPath != null) {
                 Texture tex = loadTexture(step.portraitPath);
                 portraitImage.setDrawable(new TextureRegionDrawable(new TextureRegion(tex)));
                 portraitImage.setVisible(true);
+            } else {
+                portraitImage.setDrawable(null);
+                portraitImage.setVisible(false);
             }
         }
 
@@ -132,14 +145,16 @@ public class CutsceneBuilder {
         public void finish() {
             if (!active) return;
             active = false;
-            rootTable.remove();
+            rootActor.remove();
             dispose();
 
-            Game.multiplexer.clear();
-            for (InputProcessor p : savedProcessors) {
-                Game.multiplexer.addProcessor(p);
+            if (Game.multiplexer != null) {
+                Game.multiplexer.removeProcessor(uiStage);
+                if (hadInputHandler && Game.inputHandler != null
+                        && !Game.multiplexer.getProcessors().contains(Game.inputHandler, true)) {
+                    Game.multiplexer.addProcessor(Game.inputHandler);
+                }
             }
-            savedProcessors.clear();
 
             if (onComplete != null) {
                 onComplete.run();
@@ -209,46 +224,59 @@ public class CutsceneBuilder {
         skipStyle.font = font;
 
         Pixmap pixmap = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
-        pixmap.setColor(0f, 0f, 0.08f, 0.85f);
+        pixmap.setColor(0f, 0f, 0.08f, 0.88f);
         pixmap.fill();
         Texture boxTex = new Texture(pixmap);
         pixmap.dispose();
         ownedTextures.add(boxTex);
 
         Image bgImage = new Image();
+        bgImage.setVisible(false);
         if (initialBgPath != null) {
             Texture bgTex = new Texture(Gdx.files.internal(initialBgPath));
             ownedTextures.add(bgTex);
             bgImage.setDrawable(new TextureRegionDrawable(new TextureRegion(bgTex)));
+            bgImage.setVisible(true);
         }
 
         Image portraitImage = new Image();
         portraitImage.setVisible(false);
 
         Label speakerLabel = new Label("", speakerStyle);
+        speakerLabel.setAlignment(Align.topLeft);
+
         Label dialogueLabel = new Label("", textStyle);
         dialogueLabel.setWrap(true);
         dialogueLabel.setAlignment(Align.topLeft);
 
-        // Layout: Stack background behind foreground UI table
-        Table rootTable = new Table();
-        rootTable.setFillParent(true);
+        // Right side inside box: Speaker header above dialogue lines
+        Table textColumn = new Table();
+        textColumn.top().left();
+        textColumn.add(speakerLabel).left().padBottom(12).row();
+        textColumn.add(dialogueLabel).grow().top().left();
 
+        // Dialogue box: Square portrait on left, speaker + text on right
         Table dialogueBox = new Table();
         dialogueBox.setBackground(new TextureRegionDrawable(new TextureRegion(boxTex)));
-        dialogueBox.pad(30);
-        dialogueBox.add(speakerLabel).left().row();
-        dialogueBox.add(dialogueLabel).grow().padTop(15);
+        dialogueBox.pad(25);
+        dialogueBox.add(portraitImage).size(250, 210).left().padRight(25);
+        dialogueBox.add(textColumn).grow().top().left();
 
         TextButton skipButton = new TextButton("Skip >>", skipStyle);
         skipButton.setVisible(skippable);
 
-        rootTable.add(skipButton).top().right().pad(20).row();
-        rootTable.add(portraitImage).size(300, 300).bottom().left().padLeft(60).row();
-        rootTable.add(dialogueBox).growX().height(280).pad(30).bottom();
+        Table foregroundTable = new Table();
+        foregroundTable.setFillParent(true);
+        foregroundTable.add(skipButton).top().right().pad(20).expandY().row();
+        foregroundTable.add(dialogueBox).growX().height(265).pad(30).bottom();
+
+        Stack stack = new Stack();
+        stack.setFillParent(true);
+        stack.add(bgImage);
+        stack.add(foregroundTable);
 
         DialogueCutscene cutscene = new DialogueCutscene(
-                uiStage, rootTable, bgImage, portraitImage,
+                uiStage, stack, foregroundTable, bgImage, portraitImage,
                 speakerLabel, dialogueLabel, steps, ownedTextures, onComplete
         );
 
@@ -259,7 +287,7 @@ public class CutsceneBuilder {
             }
         });
 
-        rootTable.addListener(new InputListener() {
+        foregroundTable.addListener(new InputListener() {
             @Override
             public boolean touchDown(InputEvent event, float x, float y, int pointer, int button) {
                 if (button == Input.Buttons.LEFT || button == Input.Buttons.RIGHT) {

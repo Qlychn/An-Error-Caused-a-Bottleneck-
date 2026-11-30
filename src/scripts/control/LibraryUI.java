@@ -12,10 +12,10 @@ import com.badlogic.gdx.scenes.scene2d.ui.Image;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.Label.LabelStyle;
 import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
+import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane.ScrollPaneStyle;
 import com.badlogic.gdx.scenes.scene2d.ui.Skin;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
-import com.badlogic.gdx.scenes.scene2d.ui.TextButton.TextButtonStyle;
 import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.badlogic.gdx.utils.Align;
@@ -29,7 +29,10 @@ public class LibraryUI {
         NODES("Nodes");
 
         public final String label;
-        Category(String label) { this.label = label; }
+
+        Category(String label) {
+            this.label = label;
+        }
     }
 
     public static class LibraryEntry {
@@ -49,10 +52,7 @@ public class LibraryUI {
     }
 
     private final Stage uiStage;
-    private final TextButtonStyle buttonStyle;
-    private final LabelStyle titleStyle;
-    private final LabelStyle subtitleStyle;
-    private final LabelStyle bodyStyle;
+    private final Skin skin;
     private final Runnable onCloseCallback;
 
     private final Array<LibraryEntry> allEntries = new Array<>();
@@ -69,22 +69,16 @@ public class LibraryUI {
     private Texture cardBgTex;
     private Texture currentIconTex;
 
-    public LibraryUI(Stage uiStage, BitmapFont font, Skin skin, Runnable onCloseCallback) {
+    public LibraryUI(Stage uiStage, Skin skin, Runnable onCloseCallback) {
         this.uiStage = uiStage;
+        this.skin = skin;
         this.onCloseCallback = onCloseCallback;
-
-        this.buttonStyle = new TextButtonStyle();
-        this.buttonStyle.font = font;
-
-        this.titleStyle = new LabelStyle(font, Color.CYAN);
-        this.subtitleStyle = new LabelStyle(font, Color.LIGHT_GRAY);
-        this.bodyStyle = new LabelStyle(font, Color.WHITE);
 
         panelBgTex = createSolidTexture(0.03f, 0.03f, 0.10f, 0.95f);
         cardBgTex = createSolidTexture(0.06f, 0.06f, 0.16f, 0.95f);
 
         registerDefaultEntries();
-        buildUI(skin);
+        buildUI();
         selectCategory(Category.ERRORS);
     }
 
@@ -99,42 +93,45 @@ public class LibraryUI {
     }
 
     private void registerDefaultEntries() {
-        //  ERRORS 
         allEntries.add(new LibraryEntry(
                 Category.ERRORS,
                 "Syntax Corruption",
-                "Threat Level: Low",
-                "Disrupts local node packets and slows data transfer until purged.",
+                "Threat: Low",
+                "Disrupts local node packets and slows data transfer until resolved.",
                 "src/assets/appIcon.png"
         ));
         allEntries.add(new LibraryEntry(
                 Category.ERRORS,
                 "Memory Leak",
-                "Threat Level: High",
-                "Consumes bandwidth across linked nodes over time if left unchecked.",
+                "Threat: High",
+                "Consumes bandwidth over time if left unaddressed.",
                 "src/assets/appIcon.png"
         ));
-
-        //  USERS 
         allEntries.add(new LibraryEntry(
                 Category.USERS,
-                "Standard Operator",
+                "Operator",
                 "Role: Player Unit",
-                "Navigates the network grid, establishes links, and isolates active errors.",
+                "Navigates the network, manages nodes, and handles active errors.",
                 "src/assets/placeholderUser.png"
         ));
-
-        //  NODES 
         allEntries.add(new LibraryEntry(
                 Category.NODES,
-                "Relay Node",
-                "Type: Infrastructure",
-                "Connects adjacent sectors and routes packets across the network.",
+                "Base Node",
+                "Type: Network Node",
+                "Core node unit in the game network.",
                 "src/assets/placeholderNode.png"
         ));
     }
 
-    private void buildUI(Skin skin) {
+    private void buildUI() {
+        BitmapFont font = skin.has("default-font", BitmapFont.class)
+                ? skin.getFont("default-font")
+                : new BitmapFont();
+
+        LabelStyle titleStyle = new LabelStyle(font, Color.CYAN);
+        LabelStyle subtitleStyle = new LabelStyle(font, Color.LIGHT_GRAY);
+        LabelStyle bodyStyle = new LabelStyle(font, Color.WHITE);
+
         rootTable = new Table();
         rootTable.setFillParent(true);
         rootTable.pad(60);
@@ -143,40 +140,56 @@ public class LibraryUI {
         container.setBackground(new TextureRegionDrawable(new TextureRegion(panelBgTex)));
         container.pad(30);
 
+        // Top bar: Category buttons + Back button
         Table topBar = new Table();
-        TextButton errorsTab = new TextButton("Errors", buttonStyle);
-        TextButton usersTab = new TextButton("Users", buttonStyle);
-        TextButton nodesTab = new TextButton("Nodes", buttonStyle);
-        TextButton backBtn = new TextButton("Back", buttonStyle);
+        TextButton errorsTab = new TextButton("Errors", skin);
+        TextButton usersTab = new TextButton("Users", skin);
+        TextButton nodesTab = new TextButton("Nodes", skin);
+        TextButton backBtn = new TextButton("Back", skin);
 
         errorsTab.addListener(new ChangeListener() {
-            @Override public void changed(ChangeEvent event, Actor actor) { selectCategory(Category.ERRORS); }
+            @Override
+            public void changed(ChangeEvent event, Actor actor) {
+                selectCategory(Category.ERRORS);
+            }
         });
         usersTab.addListener(new ChangeListener() {
-            @Override public void changed(ChangeEvent event, Actor actor) { selectCategory(Category.USERS); }
+            @Override
+            public void changed(ChangeEvent event, Actor actor) {
+                selectCategory(Category.USERS);
+            }
         });
         nodesTab.addListener(new ChangeListener() {
-            @Override public void changed(ChangeEvent event, Actor actor) { selectCategory(Category.NODES); }
+            @Override
+            public void changed(ChangeEvent event, Actor actor) {
+                selectCategory(Category.NODES);
+            }
         });
         backBtn.addListener(new ChangeListener() {
-            @Override public void changed(ChangeEvent event, Actor actor) {
+            @Override
+            public void changed(ChangeEvent event, Actor actor) {
                 unload();
-                if (onCloseCallback != null) onCloseCallback.run();
+                if (onCloseCallback != null) {
+                    onCloseCallback.run();
+                }
             }
         });
 
-        topBar.add(errorsTab).width(240).height(80).padRight(20);
-        topBar.add(usersTab).width(240).height(80).padRight(20);
-        topBar.add(nodesTab).width(240).height(80).expandX().left();
+        topBar.add(errorsTab).width(220).height(80).padRight(15);
+        topBar.add(usersTab).width(220).height(80).padRight(15);
+        topBar.add(nodesTab).width(220).height(80).expandX().left();
         topBar.add(backBtn).width(200).height(80).right();
 
-        // Left Scrollable Entry List
+        // Left list
         entryListTable = new Table();
         entryListTable.top().left();
-        ScrollPane listScroll = new ScrollPane(entryListTable, skin);
+        ScrollPaneStyle scrollStyle = skin.has("default", ScrollPaneStyle.class)
+                ? skin.get(ScrollPaneStyle.class)
+                : new ScrollPaneStyle();
+        ScrollPane listScroll = new ScrollPane(entryListTable, scrollStyle);
         listScroll.setFadeScrollBars(false);
 
-        // Right Detail View
+        // Right detail panel
         Table detailCard = new Table();
         detailCard.setBackground(new TextureRegionDrawable(new TextureRegion(cardBgTex)));
         detailCard.top().left().pad(30);
@@ -190,11 +203,11 @@ public class LibraryUI {
 
         detailCard.add(previewImage).size(140, 140).left().padBottom(20).row();
         detailCard.add(detailTitle).left().padBottom(10).row();
-        detailCard.add(detailSubtitle).left().padBottom(25).row();
+        detailCard.add(detailSubtitle).left().padBottom(20).row();
         detailCard.add(detailDescription).grow().top().left();
 
         container.add(topBar).growX().colspan(2).padBottom(25).row();
-        container.add(listScroll).width(480).growY().padRight(25);
+        container.add(listScroll).width(460).growY().padRight(25);
         container.add(detailCard).grow();
 
         rootTable.add(container).grow();
@@ -206,9 +219,11 @@ public class LibraryUI {
 
         for (LibraryEntry entry : allEntries) {
             if (entry.category == category) {
-                if (firstMatch == null) firstMatch = entry;
+                if (firstMatch == null) {
+                    firstMatch = entry;
+                }
 
-                TextButton itemBtn = new TextButton(entry.title, buttonStyle);
+                TextButton itemBtn = new TextButton(entry.title, skin);
                 itemBtn.getLabel().setAlignment(Align.left);
                 itemBtn.addListener(new ChangeListener() {
                     @Override
@@ -216,7 +231,7 @@ public class LibraryUI {
                         showEntryDetails(entry);
                     }
                 });
-                entryListTable.add(itemBtn).growX().height(80).padBottom(10).row();
+                entryListTable.add(itemBtn).growX().height(75).padBottom(10).row();
             }
         }
 
@@ -225,7 +240,7 @@ public class LibraryUI {
         } else {
             detailTitle.setText("No Entries");
             detailSubtitle.setText("");
-            detailDescription.setText("No entries registered under " + category.label + " yet.");
+            detailDescription.setText("No entries under " + category.label + " yet.");
             previewImage.setDrawable(null);
         }
     }
@@ -249,7 +264,9 @@ public class LibraryUI {
     }
 
     public void load() {
-        uiStage.addActor(rootTable);
+        if (!rootTable.hasParent()) {
+            uiStage.addActor(rootTable);
+        }
     }
 
     public void unload() {
@@ -262,7 +279,9 @@ public class LibraryUI {
             currentIconTex = null;
         }
         for (Texture tex : ownedTextures) {
-            if (tex != null) tex.dispose();
+            if (tex != null) {
+                tex.dispose();
+            }
         }
         ownedTextures.clear();
     }
