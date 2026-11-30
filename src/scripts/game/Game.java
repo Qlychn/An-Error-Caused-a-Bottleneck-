@@ -83,7 +83,26 @@ public class Game implements ApplicationListener {
         mainMenu = new MainMenuUI(mainMenuUIStage);
         inGameUI = new InGameUI(inGameUIStage);
         mainMenu.loadMainMenu();
+
+CutsceneBuilder.DialogueCutscene cutscene = new CutsceneBuilder(inGameUIStage, font) // from what i understood, this can be put anywhere, if in game.java itll act as an intro, if Mainmenu then you can connect it to start. 
+    .setInitialBackground("src/assets/CatThumb.png")          // this one is the starting background of the scene
+    .setSkippable(true)                           // this one shows/hides the "Skip >>" button
+    .addStep("A lone narrator line with no speaker.")       // addstep has like 4 stuff seen below
+    .addStep("System", "Alert: Anomaly detected.")         // the name of like the character or the speaker, dialogue text, background ng text, and character portrait
+    .addStep(
+        "Operator",
+        "I'm on it.",
+        "src/assets/CatThumb.png",  
+        "src/assets/placeholderUser.png"
+    )
+    .onComplete(() -> {
+        // Runs automatically once the last line finishes or "Skip >>" is clicked
+        Game.multiplexer.addProcessor(Game.inputHandler);
+    })
+    .build();
+    cutscene.start(); // this one creates a reusable scene in uistage and won't start unless you call .start
     }
+
  
     @Override
     public void resize(int width, int height) {
