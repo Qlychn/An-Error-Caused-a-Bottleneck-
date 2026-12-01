@@ -126,7 +126,8 @@ public class Game implements ApplicationListener {
         inGameUI = new InGameUI(inGameUIStage);
         mainMenu.loadMainMenu();
 
-CutsceneBuilder.DialogueCutscene cutscene = new CutsceneBuilder(inGameUIStage, font) // from what i understood, this can be put anywhere, if in game.java itll act as an intro, if Mainmenu then you can connect it to start. 
+Skin leSkin = new Skin(Gdx.files.internal("src/assets/skin/skin.json"));
+CutsceneBuilder.DialogueCutscene cutscene = new CutsceneBuilder(inGameUIStage, leSkin) // from what i understood, this can be put anywhere, if in game.java itll act as an intro, if Mainmenu then you can connect it to start. 
     .setInitialBackground("src/assets/CatThumb.png")          // this one is the starting background of the scene
     .setSkippable(true)                           // this one shows/hides the "Skip >>" button
     .addStep("A lone narrator line with no speaker.")       // addstep has like 4 stuff seen below
