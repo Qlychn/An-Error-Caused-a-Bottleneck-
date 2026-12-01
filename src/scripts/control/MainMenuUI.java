@@ -28,6 +28,7 @@ public class MainMenuUI {
     private Table mainMenuTable;
     private Table optionsTable;
     private Table libraryTable;
+    private LibraryUI libraryUI;
     private Table stageSelectTable;
     boolean showing = true;
 
@@ -54,6 +55,10 @@ public class MainMenuUI {
         initOptionsMenu();
         initLibrary();
         stageSelectUI = new StageSelectUI(uiStage, skin, this);
+
+        libraryUI = new LibraryUI(uiStage, skin, () -> {
+        uiStage.addActor(mainMenuTable);
+        });
 
         startButton = new TextButton("Start", skin);
         libraryButton = new TextButton("Library", skin);
@@ -264,32 +269,34 @@ public class MainMenuUI {
 
     }
 
-    public void unloadLibrary(){
-        libraryTable.remove();
-        uiStage.addActor(mainMenuTable);
+    public void unloadLibrary() {
+    libraryUI.unload();
     }
 
     public void loadMainMenu(){
-        Game.multiplexer.removeProcessor(Game.inputHandler);
-        Game.multiplexer.addProcessor(Game.mainMenuUIStage);
-        uiStage.addActor(mainMenuTable);
-        showing = true;
+    Game.multiplexer.removeProcessor(Game.inputHandler);
+    Game.multiplexer.removeProcessor(Game.mainMenuUIStage);
+    Game.multiplexer.addProcessor(0, Game.mainMenuUIStage);
+    uiStage.addActor(mainMenuTable);
+    showing = true;
     }
 
-    public void loadLibrary(){
-        uiStage.addActor(libraryTable);
-        mainMenuTable.remove();
-        optionsTable.remove();
-        stageSelectUI.unloadStageSelect();
+    public void loadLibrary() {
+    libraryUI.load();
+    mainMenuTable.remove();
+    optionsTable.remove();
+    stageSelectUI.unloadStageSelect();
     }
 
     public void unloadMainMenu(){
-        Game.multiplexer.removeProcessor(Game.mainMenuUIStage);
+    Game.multiplexer.removeProcessor(Game.mainMenuUIStage);
+    if (!Game.multiplexer.getProcessors().contains(Game.inputHandler, true)) {
         Game.multiplexer.addProcessor(Game.inputHandler);
-        mainMenuTable.remove();
-        stageSelectUI.unloadStageSelect();
-        optionsTable.remove();
-        showing = false;
+    }
+    mainMenuTable.remove();
+    stageSelectUI.unloadStageSelect();
+    optionsTable.remove();
+    showing = false;
     }
 
     public boolean isLoaded(){
@@ -299,5 +306,8 @@ public class MainMenuUI {
     public void dispose(){
         stageSelectUI.dispose();
         skin.dispose();
+        if (libraryUI != null) {
+        libraryUI.dispose();
+        }
     }
 }

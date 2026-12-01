@@ -13,26 +13,30 @@ public class InputHandler extends InputAdapter {
       return false;
    }
 
-   public boolean keyUp (int keycode) {
-      if (keycode == Input.Keys.ESCAPE){ 
-         if (Game.mainMenu.isLoaded()){
+   @Override
+   public boolean keyUp(int keycode) {
+      if (keycode == Input.Keys.ESCAPE) {
+         if (Game.mainMenu.isLoaded()) {
             Game.mainMenu.unloadMainMenu();
             Game.inGameUI.showInGameUI();
-         } else{
+         } else {
             Game.inGameUI.hideAllInGameUI();
             Game.mainMenu.loadMainMenu();
          }
+        return true;
       }
 
-      if (keycode == Input.Keys.A){ 
-         if (Game.inGameUI.isLoaded()){
+      if (keycode == Input.Keys.A) {
+        if (Game.inGameUI.isLoaded()) {
             Game.inGameUI.hideInGameUI();
-         } else{
+        } else {
             Game.inGameUI.showInGameUI();
-         }
+        }
+        return true;
       }
-      return true; 
+      return false;
    }
+   
    public boolean keyTyped (char character) {
       return false;
    }

@@ -14,8 +14,6 @@ import scripts.control.InGameUI;
 import scripts.game.gameObjects.Background;
 import scripts.game.gameObjects.PlaceholderNode;
 import scripts.game.gameObjects.User;
-import scripts.builders.CutsceneBuilder;
-import scripts.builders.CutsceneBuilder.DialogueCutscene;
 
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.ui.*;
@@ -90,23 +88,43 @@ public class Game implements ApplicationListener {
         inGameUI = new InGameUI(inGameUIStage);
         mainMenu.loadMainMenu();
 
-CutsceneBuilder.DialogueCutscene cutscene = new CutsceneBuilder(inGameUIStage, font) // from what i understood, this can be put anywhere, if in game.java itll act as an intro, if Mainmenu then you can connect it to start. 
-    .setInitialBackground("src/assets/CatThumb.png")          // this one is the starting background of the scene
-    .setSkippable(true)                           // this one shows/hides the "Skip >>" button
-    .addStep("A lone narrator line with no speaker.")       // addstep has like 4 stuff seen below
-    .addStep("System", "Alert: Anomaly detected.")         // the name of like the character or the speaker, dialogue text, background ng text, and character portrait
-    .addStep(
-        "Operator",
-        "I'm on it.",
-        "src/assets/CatThumb.png",  
-        "src/assets/placeholderUser.png"
-    )
-    .onComplete(() -> {
-        // Runs automatically once the last line finishes or "Skip >>" is clicked
-        Game.multiplexer.addProcessor(Game.inputHandler);
-    })
-    .build();
-    cutscene.start(); // this one creates a reusable scene in uistage and won't start unless you call .start
+        startIntroCutscene();
+    }
+
+    private void startIntroCutscene() {
+        try {
+            Class<?> builderClass = Class.forName("scripts.builders.CutsceneBuilder");
+            java.lang.reflect.Constructor<?> constructor =
+                builderClass.getDeclaredConstructor(Stage.class, BitmapFont.class);
+            constructor.setAccessible(true);
+            Object builder = constructor.newInstance(inGameUIStage, font);
+
+            builder = invokeCutsceneMethod(builder, "setInitialBackground",
+                new Class<?>[] { String.class }, "src/assets/CatThumb.png");
+            builder = invokeCutsceneMethod(builder, "setSkippable",
+                new Class<?>[] { boolean.class }, true);
+            builder = invokeCutsceneMethod(builder, "addStep",
+                new Class<?>[] { String.class }, "A lone narrator line with no speaker.");
+            builder = invokeCutsceneMethod(builder, "addStep",
+                new Class<?>[] { String.class, String.class }, "System", "Alert: Anomaly detected.");
+            builder = invokeCutsceneMethod(builder, "addStep",
+                new Class<?>[] { String.class, String.class, String.class, String.class },
+                "Operator", "I'm on it.", "src/assets/CatThumb.png", "src/assets/placeholderUser.png");
+            builder = invokeCutsceneMethod(builder, "onComplete",
+                new Class<?>[] { Runnable.class }, (Runnable) () -> multiplexer.addProcessor(inputHandler));
+
+            Object cutscene = invokeCutsceneMethod(builder, "build", new Class<?>[0]);
+            invokeCutsceneMethod(cutscene, "start", new Class<?>[0]);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException("Unable to start intro cutscene", e);
+        }
+    }
+
+    private Object invokeCutsceneMethod(Object target, String methodName, Class<?>[] parameterTypes, Object... args)
+            throws ReflectiveOperationException {
+        java.lang.reflect.Method method = target.getClass().getDeclaredMethod(methodName, parameterTypes);
+        method.setAccessible(true);
+        return method.invoke(target, args);
     }
 
  
