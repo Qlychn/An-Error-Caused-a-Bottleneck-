@@ -1,0 +1,18 @@
+{
+  "problem": "One update() method does everything",
+  "acceptRateChange": -0.15,
+  "reward": 0.19,
+  "maxWrong": 2,
+  "code": [
+    "void update() {",
+    "    // 200 lines: input, AI, physics,",
+    "    // audio, UI and saving all in here",
+    "}"
+  ],
+  "solutions": [
+    { "text": "Split it into smaller methods",  "correct": true,  "lines": [1, 4] },
+    { "text": "Move each job to its own class", "correct": true,  "lines": [2, 3] },
+    { "text": "Add more comments",              "correct": false, "lines": [2, 3] },
+    { "text": "Make the method static",         "correct": false, "lines": [1, 1] }
+  ]
+}

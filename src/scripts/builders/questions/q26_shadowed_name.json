@@ -1,0 +1,18 @@
+{
+  "problem": "User name is always null",
+  "acceptRateChange": -0.25,
+  "reward": 0.32,
+  "maxWrong": 2,
+  "code": [
+    "class User {",
+    "    String name;",
+    "    User(String name) { name = name; }",
+    "}"
+  ],
+  "solutions": [
+    { "text": "Use this.name = name",              "correct": true,  "lines": [3, 3] },
+    { "text": "Rename the parameter, then assign", "correct": true,  "lines": [3, 3] },
+    { "text": "Make name static",                  "correct": false, "lines": [2, 2] },
+    { "text": "Make name final",                   "correct": false, "lines": [2, 2] }
+  ]
+}

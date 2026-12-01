@@ -1,0 +1,17 @@
+{
+  "problem": "Describe the error here",
+  "acceptRateChange": -0.30,
+  "reward": 0.38,
+  "maxWrong": 2,
+  "code": [
+    "line 1 of the snippet",
+    "line 2 of the snippet",
+    "    indented line 3"
+  ],
+  "solutions": [
+    { "text": "A correct fix",   "correct": true,  "lines": [1, 2] },
+    { "text": "Another correct", "correct": true,  "lines": [3] },
+    { "text": "A wrong fix",     "correct": false, "lines": [2] },
+    { "text": "Another wrong",   "correct": false }
+  ]
+}

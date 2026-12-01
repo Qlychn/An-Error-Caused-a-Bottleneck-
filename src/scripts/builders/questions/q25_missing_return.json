@@ -1,0 +1,17 @@
+{
+  "problem": "isAlive() will not compile",
+  "acceptRateChange": -0.15,
+  "reward": 0.19,
+  "maxWrong": 2,
+  "code": [
+    "boolean isAlive(Enemy e) {",
+    "    if (e.hp > 0) { return true; }",
+    "}"
+  ],
+  "solutions": [
+    { "text": "Return false at the end",        "correct": true,  "lines": [3, 3] },
+    { "text": "Return e.hp > 0 directly",       "correct": true,  "lines": [1, 3] },
+    { "text": "Change the return type to void", "correct": false, "lines": [1, 1] },
+    { "text": "Return null",                    "correct": false, "lines": [3, 3] }
+  ]
+}

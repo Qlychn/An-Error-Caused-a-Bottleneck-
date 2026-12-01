@@ -1,0 +1,18 @@
+{
+  "problem": "Accept rate always shows 0",
+  "acceptRateChange": -0.20,
+  "reward": 0.25,
+  "maxWrong": 2,
+  "code": [
+    "int correct = 7;",
+    "int total = 10;",
+    "double rate = correct / total;",
+    "show(rate);"
+  ],
+  "solutions": [
+    { "text": "Cast: (double) correct / total", "correct": true,  "lines": [3, 3] },
+    { "text": "Make correct a double",          "correct": true,  "lines": [1, 1] },
+    { "text": "Round the result up",            "correct": false, "lines": [3, 3] },
+    { "text": "Swap correct and total",         "correct": false, "lines": [3, 3] }
+  ]
+}

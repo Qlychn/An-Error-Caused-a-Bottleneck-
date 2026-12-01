@@ -1,0 +1,19 @@
+{
+  "problem": "Crash while reading the user list",
+  "acceptRateChange": -0.20,
+  "reward": 0.25,
+  "maxWrong": 2,
+  "code": [
+    "int[] users = new int[10];",
+    "int total = 0;",
+    "for (int i = 0; i <= users.length; i++) {",
+    "    total += users[i];",
+    "}"
+  ],
+  "solutions": [
+    { "text": "Change <= to <",             "correct": true,  "lines": [3, 3] },
+    { "text": "Use a for-each loop",        "correct": true,  "lines": [3, 5] },
+    { "text": "Catch and ignore the error", "correct": false, "lines": [3, 5] },
+    { "text": "Make the array bigger",      "correct": false, "lines": [1, 1] }
+  ]
+}

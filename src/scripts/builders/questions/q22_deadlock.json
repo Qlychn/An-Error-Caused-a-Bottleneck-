@@ -1,0 +1,18 @@
+{
+  "problem": "Server hangs when two players trade",
+  "acceptRateChange": -0.40,
+  "reward": 0.50,
+  "maxWrong": 2,
+  "code": [
+    "synchronized (a) {",
+    "    synchronized (b) { work(); }",
+    "}",
+    "// another thread locks b, then a"
+  ],
+  "solutions": [
+    { "text": "Always lock a before b",    "correct": true,  "lines": [1, 4] },
+    { "text": "Use one lock for both",     "correct": true,  "lines": [1, 3] },
+    { "text": "Add Thread.sleep() inside", "correct": false, "lines": [2, 2] },
+    { "text": "Lock a third object",       "correct": false, "lines": [1, 1] }
+  ]
+}
