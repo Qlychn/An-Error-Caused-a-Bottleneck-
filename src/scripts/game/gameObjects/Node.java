@@ -3,6 +3,7 @@ import com.badlogic.gdx.audio.Sound;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.math.Vector2;
 
 // Start (added: imports for the question popup)
 import static scripts.game.gameObjects.NodeSupport.*;
@@ -27,7 +28,13 @@ import scripts.game.Game;
 import java.util.function.Consumer;
 import java.util.function.IntConsumer;
 // End
+import com.badlogic.gdx.graphics.Pixmap;
+import com.badlogic.gdx.math.MathUtils;
+
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 public abstract class Node {
@@ -43,53 +50,275 @@ public abstract class Node {
     }
 
     // ------------------------------------------------------------- variables
+    // Not constructor parameters any more: a node starts with these defaults. Change them after construction with
+    // setSize(), setConnectionSlots() and setNodeType() (the last two are protected, for subclasses).
+    private static final float DEFAULT_SIZE = 300f;
+    private static final int   DEFAULT_CONNECTION_SLOTS = 4;
+
     private float x;                    
     private float y;                    
     private String nodeType;          
     private float userAcceptRate;       
     private float processRate;          
     private float stability;          
-    private float simulateErrorRate;   
-    private float size;                 
-    private Node[] connections;         
+    private float size = DEFAULT_SIZE;
+    private Node[] connections = new Node[DEFAULT_CONNECTION_SLOTS];
     private int userCapacity;           
     private Texture texture;          
 
     private boolean broken = false;
     private final Set<Node> blockedNodes = new HashSet<>();  
 
-    protected Node(float x, float y, String nodeType, float userAcceptRate, float processRate,
-                   float stability, float simulateErrorRate, float size,
-                   int connectionSlots, int userCapacity) {
+    protected Node(float x, float y, float userAcceptRate, float processRate,
+                   float stability, int userCapacity) {
 
         this.x = x;
         this.y = y;
-        this.nodeType = nodeType;
+        this.nodeType = getClass().getSimpleName();   // default type name; subclasses can call setNodeType()
         this.userAcceptRate = userAcceptRate;
         this.processRate = processRate;
         this.stability = stability;
-        this.simulateErrorRate = simulateErrorRate;
-        this.size = size;
-        this.connections = new Node[connectionSlots];
         this.userCapacity = userCapacity;
+    }
+
+    protected Node(int x, int y, Vector2 bound, float userAcceptRate, float processRate,
+                   float stability, int userCapacity) {
+        this(Game.WORLD_WIDTH / 2f, Game.WORLD_HEIGHT / 2f, userAcceptRate, processRate, stability, userCapacity);
+        place(x, y, bound);
     }
 
     // ------------------------------------------------------------- functions
 
+    // ------------------------------------------------------- users box + error button
+    // Layout is a fraction of the node's size, so it scales with it. All of it is drawn inside the node.
+    private static final int   MAX_USER_ICONS = 4;      // icons shown in the users box (the text shows the full count)
+    private static final float ERROR_POP_TIME = 0.35f;  // seconds the error button takes to pop in
+
+    private final List<User> users = new ArrayList<>();  // the users currently inside this node
+    private boolean buttonsOpen = false;                  // true after a right click: the node's buttons are shown
+    private float errorTimer = 0f;                        // seconds since the buttons opened (drives the pop-in)
+
+    private static Texture pixel;       // 1x1 white texture, stretched + tinted to draw boxes (shared by all nodes)
+    private static BitmapFont uiFont;   // text for the users box and the error button (shared by all nodes)
+
+    /** Adds a user inside the node. Returns false (and prints a message) when the node is full. */
+    public boolean addUser(User user) {
+        if (user == null) return false;
+        if (users.size() >= userCapacity) {
+            System.out.println("[Node] " + nodeType + " is full (" + users.size() + "/" + userCapacity + ").");
+            return false;
+        }
+        users.add(user);
+        return true;
+    }
+
+    public boolean removeUser(User user) { return users.remove(user); }
+    public int getUserCount() { return users.size(); }
+    public List<User> getUsers() { return Collections.unmodifiableList(users); }
+
+    /** Call every frame. Drives the buttons' pop-in animation. */
+    public void update(float dt) {
+        if (buttonsOpen) errorTimer += dt;
+        else errorTimer = 0f;
+    }
+
+    public boolean areButtonsOpen() { return buttonsOpen; }
+
     /**
-     * Draws the node CENTERED on (x, y), size x size world units. Call between batch.begin()/end()
-     * with the world camera's projection. Broken nodes are tinted red. The texture is NOT owned by the
-     * node (subclasses share it), so there is nothing to dispose here.
+     * Call this with the world position of a RIGHT click. Right-clicking the node turns it into its buttons
+     * (right-click it again, press CLOSE, or right-click elsewhere to get the node back). Returns true if the node
+     * was clicked.
+     */
+    public boolean rightClickAt(float worldX, float worldY) {
+        if (questionActive) return false;
+        boolean onNode = Math.abs(worldX - x) <= size / 2f && Math.abs(worldY - y) <= size / 2f;
+        buttonsOpen = onNode && !buttonsOpen;
+        errorTimer = 0f;
+        return onNode;
+    }
+
+    // ---- the buttons: right-clicking the node turns it into this panel. They are test buttons for the node's functions.
+    private static final String[] BUTTONS = {"FIX", "BREAK", "+USER", "-USER", "PROCESS", "CLOSE"};
+    // FIX     = startQuestion (only when broken); solving it repairs the node and un-blocks its neighbours
+    // BREAK   = simulateError(1, 0): always breaks it, plays the break sound and tells the neighbours (broadcastBreak)
+    // +USER   = addUser      -USER = removeUser      PROCESS = processUser (prints how many users it handled)
+
+    // button i sits in a 2-column grid; S is the panel size (the node's size, or smaller while it pops in)
+    private float btnCx(int i, float S) { return x + (i % 2 == 0 ? -1f : 1f) * 0.235f * S; }
+    private float btnCy(int i, float S) { return y + (0.19f - (i / 2) * 0.2f) * S; }
+    private float btnW(float S) { return 0.42f * S; }
+    private float btnH(float S) { return 0.17f * S; }
+
+    private boolean buttonEnabled(int i) {
+        switch (i) {
+            case 0:  return broken;                          // FIX: nothing to fix on a working node
+            case 2:  return users.size() < userCapacity;     // +USER: not when full
+            case 3:  return !users.isEmpty();                // -USER: not when empty
+            default: return true;
+        }
+    }
+
+    private void pressButton(int i, OrthographicCamera cam) {
+        switch (i) {
+            case 0:
+                buttonsOpen = false;
+                startQuestion(cam, solved -> {
+                    if (solved) { setBroken(false); broadcastFixed(connections, this); }
+                });
+                break;
+            case 1:
+                simulateError(1f, 0f);
+                break;
+            case 2:
+                addUser(new User("Test user", new Vector2()));
+                break;
+            case 3: {
+                User last = users.remove(users.size() - 1);
+                last.dispose();
+                break;
+            }
+            case 4: {
+                int handled = processUser(processRate, userAcceptRate * efficiency, users.size());
+                System.out.println("[Node] " + nodeType + " processUser -> handled " + handled + " of " + users.size()
+                        + " users (processRate " + processRate + ", accept rate " + userAcceptRate * efficiency + ").");
+                break;
+            }
+            default:
+                buttonsOpen = false;
+        }
+    }
+
+    /**
+     * Call this with the world position of a LEFT click. While the node is showing its buttons, a click on one
+     * presses it. Returns true if the click was on the node (so it can be treated as used and not pan the camera).
+     */
+    public boolean clickAt(float worldX, float worldY, OrthographicCamera cam) {
+        if (!buttonsOpen || questionActive) return false;
+        if (Math.abs(worldX - x) > size / 2f || Math.abs(worldY - y) > size / 2f) return false;
+        if (errorTimer < ERROR_POP_TIME) return true;                    // still popping in
+        for (int i = 0; i < BUTTONS.length; i++) {
+            if (Math.abs(worldX - btnCx(i, size)) <= btnW(size) / 2f && Math.abs(worldY - btnCy(i, size)) <= btnH(size) / 2f) {
+                if (buttonEnabled(i)) pressButton(i, cam);
+                break;
+            }
+        }
+        return true;
+    }
+
+    /** Disposes the shared pixel + font. Call once when the game closes (call it from Game.dispose). */
+    public static void disposeUi() {
+        if (pixel != null) { pixel.dispose(); pixel = null; }
+        if (uiFont != null) { uiFont.dispose(); uiFont = null; }
+    }
+
+    private static void ensureUiResources() {
+        if (pixel == null) {
+            Pixmap pm = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
+            pm.setColor(Color.WHITE);
+            pm.fill();
+            pixel = new Texture(pm);
+            pm.dispose();
+        }
+        if (uiFont == null) uiFont = new BitmapFont();
+    }
+
+    /** Draws text centered on (cx, cy) with a text height of about textH world units. */
+    private static void drawCentered(SpriteBatch batch, String text, float cx, float cy, float textH, Color c) {
+        uiFont.getData().setScale(1f);
+        uiFont.getData().setScale(textH / uiFont.getCapHeight());
+        uiFont.setColor(c);
+        com.badlogic.gdx.graphics.g2d.GlyphLayout gl = new com.badlogic.gdx.graphics.g2d.GlyphLayout(uiFont, text);
+        uiFont.draw(batch, gl, cx - gl.width / 2f, cy + gl.height / 2f);
+    }
+
+    private static void rect(SpriteBatch batch, float rx, float ry, float rw, float rh, Color c) {
+        batch.setColor(c);
+        batch.draw(pixel, rx, ry, rw, rh);
+    }
+
+    /** Box along the bottom of the node: user icons on the left, "count/capacity" on the right. */
+    private void drawUsersBox(SpriteBatch batch) {
+        float w = size * 0.8f, h = size * 0.2f;
+        float bx = x - w / 2f, by = y - size / 2f + size * 0.05f;
+        float border = h * 0.07f;
+        rect(batch, bx, by, w, h, Color.BLACK);
+        rect(batch, bx + border, by + border, w - 2f * border, h - 2f * border, Color.WHITE);
+
+        float icon = h * 0.7f, gap = h * 0.1f;
+        int shown = Math.min(users.size(), MAX_USER_ICONS);
+        for (int i = 0; i < shown; i++) {
+            Texture t = users.get(i).getUserPlaceholderTexture();
+            float ix = bx + border + gap + i * (icon + gap), iy = by + (h - icon) / 2f;
+            if (t != null) {
+                batch.setColor(Color.WHITE);
+                batch.draw(t, ix, iy, icon, icon);
+            } else {
+                rect(batch, ix, iy, icon, icon, Color.GRAY);
+            }
+        }
+        String count = users.size() + "/" + userCapacity;
+        float textCx = bx + w - (w * 0.2f);
+        boolean full = users.size() >= userCapacity;
+        drawCentered(batch, count, textCx, by + h / 2f, h * 0.4f, full ? Color.RED : Color.BLACK);
+    }
+
+    /** The node turned into its buttons: a dark panel the size of the node, a header, the buttons and a footer. */
+    private void drawButtonPanel(SpriteBatch batch) {
+        float pop = Math.min(1f, errorTimer / ERROR_POP_TIME);
+        float S = size * (pop >= 1f ? 1f : 0.7f + 0.3f * Interpolation.swingOut.apply(pop));
+        rect(batch, x - S / 2f, y - S / 2f, S, S, Color.BLACK);
+        rect(batch, x - S / 2f + S * 0.02f, y - S / 2f + S * 0.02f, S * 0.96f, S * 0.96f, new Color(0.15f, 0.15f, 0.18f, 1f));
+
+        String header = nodeType + "  eff " + String.format("%.2f", efficiency) + (broken ? "  BROKEN" : "");
+        drawCentered(batch, header, x, y + 0.39f * S, 0.06f * S, broken ? new Color(1f, 0.4f, 0.4f, 1f) : Color.WHITE);
+
+        for (int i = 0; i < BUTTONS.length; i++) {
+            float w = btnW(S), h = btnH(S), cx = btnCx(i, S), cy = btnCy(i, S);
+            boolean on = buttonEnabled(i);
+            rect(batch, cx - w / 2f, cy - h / 2f, w, h, Color.BLACK);
+            rect(batch, cx - w / 2f + h * 0.06f, cy - h / 2f + h * 0.06f, w - h * 0.12f, h - h * 0.12f,
+                    !on ? Color.DARK_GRAY : (i == 0 ? new Color(0.85f, 0.15f, 0.15f, 1f) : new Color(0.25f, 0.45f, 0.8f, 1f)));
+            drawCentered(batch, BUTTONS[i], cx, cy, h * 0.4f, on ? Color.WHITE : Color.GRAY);
+        }
+
+        String footer = "Users " + users.size() + "/" + userCapacity + "   Blocked " + blockedNodes.size();
+        drawCentered(batch, footer, x, y - 0.39f * S, 0.06f * S, Color.WHITE);
+    }
+
+    /**
+     * Draws the node CENTERED on (x, y), size x size world units, plus the users box inside it. After a right
+     * click the node is drawn as its buttons instead. Call between batch.begin()/end() with the world camera's
+     * projection. Broken nodes are tinted red. The node texture is NOT owned by the node (subclasses share it), so
+     * there is nothing to dispose here (the shared pixel / font are released by disposeUi()).
      */
     public void draw(SpriteBatch batch) {
-        if (texture == null) return;
         float previous = batch.getPackedColor();
-        batch.setColor(broken ? Color.RED : Color.WHITE);
-        batch.draw(texture, x - size / 2f, y - size / 2f, size, size);
+        ensureUiResources();
+        if (buttonsOpen) {
+            drawButtonPanel(batch);
+        } else {
+            if (texture != null) {
+                batch.setColor(broken ? Color.RED : Color.WHITE);
+                batch.draw(texture, x - size / 2f, y - size / 2f, size, size);
+            }
+            drawUsersBox(batch);
+        }
         batch.setPackedColor(previous);
     }
 
+    /**
+     * Rolls for an error: the chance is errorRate x (1 - stability), both 0..1 (so errorRate 1 with stability 0
+     * always breaks it, and a fully stable node never does). On an error the node breaks, plays the break sound
+     * and tells its neighbours so they stop sending to it. A node that is already broken is left alone.
+     */
     public void simulateError(float errorRate, float stability) {
+        if (broken) return;
+        float chance = MathUtils.clamp(errorRate * (1f - stability), 0f, 1f);
+        if (MathUtils.random() < chance) {
+            setBroken(true);
+            soundBreak();
+            broadcastBreak(connections, nodeType, this);
+        }
     }
 
     public int processUser(float processRate, float userAcceptRate, int userCapacity) {
@@ -122,6 +351,18 @@ public abstract class Node {
         stopSending(node);
     }
 
+    /** Tells the neighbours this node works again, so they can send to it (undoes broadcastBreak). */
+    public void broadcastFixed(Node[] connections, Node node) {
+        for (Node neighbour : connections) {
+            if (neighbour != null && neighbour != node) neighbour.recieveFixed(node);
+        }
+    }
+
+    public void recieveFixed(Node node) {
+        if (node == null || node == this) return;
+        blockedNodes.remove(node);
+    }
+
     public void stopSending(Node node) {
         blockedNodes.add(node);
     }
@@ -131,7 +372,27 @@ public abstract class Node {
     }
 
     public void setConnection(int slot, Node node) {
+        if (slot < 0 || slot >= connections.length) {
+            System.out.println("[Node] " + nodeType + " has no connection slot " + slot + " (it has " + connections.length + ").");
+            return;
+        }
         connections[slot] = node;
+    }
+
+    public boolean place(int x, int y, Vector2 bound) {
+        if (bound == null) {
+            System.out.println("[Place] Error: no bound given - " + nodeType + " node not placed.");
+            return false;
+        }
+        final float halfW = bound.x / 2f, halfH = bound.y / 2f;
+        if (Math.abs(x) > halfW || Math.abs(y) > halfH) {
+            System.out.println("[Place] Error: (" + x + ", " + y + ") is out of bound. Allowed: x from "
+                    + -halfW + " to " + halfW + ", y from " + -halfH + " to " + halfH + ".");
+            return false;
+        }
+        setPosition(Game.WORLD_WIDTH / 2f + x, Game.WORLD_HEIGHT / 2f + y);
+        soundPlaced();
+        return true;
     }
 
     // Start (added: question popup - startQuestion(); its helper functions are in NodeSupport)
@@ -342,6 +603,7 @@ public abstract class Node {
     public void setPosition(float x, float y) { this.x = x; this.y = y; }
 
     public String getNodeType() { return nodeType; }
+    protected void setNodeType(String nodeType) { this.nodeType = nodeType; }
 
     public float getUserAcceptRate() { return userAcceptRate; }
     public void setUserAcceptRate(float userAcceptRate) { this.userAcceptRate = userAcceptRate; }
@@ -352,13 +614,12 @@ public abstract class Node {
     public float getStability() { return stability; }
     public void setStability(float stability) { this.stability = stability; }
 
-    public float getSimulateErrorRate() { return simulateErrorRate; }
-    public void setSimulateErrorRate(float simulateErrorRate) { this.simulateErrorRate = simulateErrorRate; }
-
     public float getSize() { return size; }
     public void setSize(float size) { this.size = size; }
 
     public Node[] getConnections() { return connections; }
+    /** Changes how many connection slots the node has (existing connections are kept as far as they fit). */
+    protected void setConnectionSlots(int slots) { connections = java.util.Arrays.copyOf(connections, slots); }
 
     public int getUserCapacity() { return userCapacity; }
     public void setUserCapacity(int userCapacity) { this.userCapacity = userCapacity; }

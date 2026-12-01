@@ -5,13 +5,15 @@ import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.*;
+import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.viewport.ExtendViewport;
 
 import scripts.control.CamControls;
 import scripts.control.InputHandler;
 import scripts.control.MainMenuUI;
 import scripts.control.InGameUI;
-import scripts.game.gameObjects.PlaceholderNode;
+import scripts.game.gameObjects.Node;
+import scripts.game.gameObjects.NodePlaceTest;
 import scripts.game.gameObjects.User;
 import scripts.builders.CutsceneBuilder;
 import scripts.builders.CutsceneBuilder.DialogueCutscene;
@@ -44,6 +46,11 @@ public class Game implements ApplicationListener {
     public static Stage inGameUIStage;
 
     private Texture node;
+
+    // TEMP TEST (right-click button): one test node. Remove with the matching blocks in create/render/dispose.
+    private Node testNode, testNode2;
+    private User testUser1, testUser2;
+    private final Vector2 testClick = new Vector2();
     private TextButton exit;                 // background, nodes, links (see GameWorld.java)
  
     static public int[] gameResolution = {1920,1080};
@@ -80,6 +87,41 @@ public class Game implements ApplicationListener {
  
         node = new Texture("src/assets/placeholderNode.png");
  
+        // TEMP TEST (right-click button) ------------------------------------------------------------------------
+        Vector2 testBound = new Vector2(2000, 2000);                 // allowed: -1000..1000 on each axis
+        NodePlaceTest.TestNode tn = new NodePlaceTest.TestNode();   // replaces the removed PlaceholderNode
+        tn.loadTexture();
+        testNode = tn;
+        testNode.place(-600, 0, testBound);                          // in bound -> placed 600 left of the world middle
+        testNode.place(5000, 0, testBound);                          // out of bound -> prints an error, node stays
+        testNode.setUserCapacity(3);
+        testUser1 = new User("Test user 1", new Vector2());
+        testUser2 = new User("Test user 2", new Vector2());
+        testNode.addUser(testUser1);
+        testNode.addUser(testUser2);                                 // users box shows 2/3
+        testNode.setBroken(true);                                    // red node; right-click it to turn it into its buttons
+        NodePlaceTest.TestNode tn2 = new NodePlaceTest.TestNode();   // a healthy neighbour, to test BREAK / FIX reaching it
+        tn2.loadTexture();
+        testNode2 = tn2;
+        testNode2.place(600, 0, testBound);
+        testNode.setConnection(0, testNode2);
+        testNode2.setConnection(0, testNode);
+        // Runs before InputHandler: right click toggles the node's buttons, left click on the "!" starts the question.
+        // Returns false when the node wasn't hit so the click still reaches InputHandler (camera pan).
+        multiplexer.addProcessor(0, new InputAdapter() {
+            @Override public boolean touchDown(int x, int y, int pointer, int button) {
+                testClick.set(x, y);
+                gameViewport.unproject(testClick);
+                boolean hit = false;
+                for (Node n : new Node[]{testNode, testNode2}) {
+                    if (button == Input.Buttons.RIGHT) hit |= n.rightClickAt(testClick.x, testClick.y);
+                    else hit |= n.clickAt(testClick.x, testClick.y, playCamera);
+                }
+                return hit;
+            }
+        });
+        // END TEMP TEST -----------------------------------------------------------------------------------------
+
         mainMenu = new MainMenuUI(mainMenuUIStage);
         inGameUI = new InGameUI(inGameUIStage);
         mainMenu.loadMainMenu();
@@ -126,6 +168,10 @@ CutsceneBuilder.DialogueCutscene cutscene = new CutsceneBuilder(inGameUIStage, f
         batch.begin();
         font.draw(batch, "abcdefghijlmnopqlstuvwxyz 0123456789", WORLD_WIDTH/2 - 450, WORLD_HEIGHT/2 + 200);
         batch.draw(node, WORLD_WIDTH/2 - node.getWidth() / 2f, WORLD_HEIGHT/2 - node.getHeight() / 2f);
+        testNode.update(Gdx.graphics.getDeltaTime());   // TEMP TEST
+        testNode2.update(Gdx.graphics.getDeltaTime());  // TEMP TEST
+        testNode.draw(batch);                           // TEMP TEST
+        testNode2.draw(batch);                          // TEMP TEST
         batch.end();
  
         mainMenuViewport.apply();
@@ -155,8 +201,11 @@ CutsceneBuilder.DialogueCutscene cutscene = new CutsceneBuilder(inGameUIStage, f
         if (font != null) font.dispose();
         if (node != null) node.dispose(); 
         if (playerUser != null) playerUser.dispose();
+        if (testUser1 != null) testUser1.dispose();   // TEMP TEST
+        if (testUser2 != null) testUser2.dispose();   // TEMP TEST
+        Node.disposeUi();
         if (mainMenuUIStage != null) mainMenuUIStage.dispose();
         if (inGameUIStage != null) inGameUIStage.dispose();
-        PlaceholderNode.disposeTexture(); // ADDED to dispose texture after the game is closed, kek
+        NodePlaceTest.TestNode.disposeTexture();   // TEMP TEST
     }
 }
