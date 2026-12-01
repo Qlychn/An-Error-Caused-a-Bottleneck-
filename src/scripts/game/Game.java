@@ -5,16 +5,18 @@ import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.*;
+import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.viewport.ExtendViewport;
 
-import scripts.builders.CutsceneBuilder;
 import scripts.control.CamControls;
 import scripts.control.InputHandler;
 import scripts.control.MainMenuUI;
 import scripts.control.InGameUI;
-import scripts.game.gameObjects.Background;
-import scripts.game.gameObjects.PlaceholderNode;
+import scripts.game.gameObjects.Node;
+import scripts.game.gameObjects.NodePlaceTest;
 import scripts.game.gameObjects.User;
+import scripts.builders.CutsceneBuilder;
+import scripts.builders.CutsceneBuilder.DialogueCutscene;
 
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.ui.*;
@@ -44,8 +46,12 @@ public class Game implements ApplicationListener {
     public static Stage inGameUIStage;
 
     private Texture node;
+
+    // TEMP TEST (right-click button): one test node. Remove with the matching blocks in create/render/dispose.
+    private Node testNode, testNode2;
+    private User testUser1, testUser2;
+    private final Vector2 testClick = new Vector2();
     private TextButton exit;                 // background, nodes, links (see GameWorld.java)
-    public Background bgColor;
  
     static public int[] gameResolution = {1920,1080};
     static public float baseGameZoom = 3;
@@ -54,8 +60,6 @@ public class Game implements ApplicationListener {
  
     @Override
     public void create() {
-
-        bgColor = new Background(0.05f, 0.05f, 0.1f, 1f);
  
         playCamera = new OrthographicCamera();
         uiCamera = new OrthographicCamera();
@@ -83,33 +87,65 @@ public class Game implements ApplicationListener {
  
         node = new Texture("src/assets/placeholderNode.png");
  
+        // TEMP TEST (right-click button) ------------------------------------------------------------------------
+        Vector2 testBound = new Vector2(2000, 2000);                 // allowed: -1000..1000 on each axis
+        NodePlaceTest.TestNode tn = new NodePlaceTest.TestNode();   // replaces the removed PlaceholderNode
+        tn.loadTexture();
+        testNode = tn;
+        testNode.place(-600, 0, testBound);                          // in bound -> placed 600 left of the world middle
+        testNode.place(5000, 0, testBound);                          // out of bound -> prints an error, node stays
+        testNode.setUserCapacity(3);
+        testUser1 = new User("Test user 1", new Vector2());
+        testUser2 = new User("Test user 2", new Vector2());
+        testNode.addUser(testUser1);
+        testNode.addUser(testUser2);                                 // users box shows 2/3
+        testNode.setBroken(true);                                    // red node; right-click it to turn it into its buttons
+        NodePlaceTest.TestNode tn2 = new NodePlaceTest.TestNode();   // a healthy neighbour, to test BREAK / FIX reaching it
+        tn2.loadTexture();
+        testNode2 = tn2;
+        testNode2.place(600, 0, testBound);
+        testNode.setConnection(0, testNode2);
+        testNode2.setConnection(0, testNode);
+        // Runs before InputHandler: right click toggles the node's buttons, left click on the "!" starts the question.
+        // Returns false when the node wasn't hit so the click still reaches InputHandler (camera pan).
+        multiplexer.addProcessor(0, new InputAdapter() {
+            @Override public boolean touchDown(int x, int y, int pointer, int button) {
+                testClick.set(x, y);
+                gameViewport.unproject(testClick);
+                boolean hit = false;
+                for (Node n : new Node[]{testNode, testNode2}) {
+                    if (button == Input.Buttons.RIGHT) hit |= n.rightClickAt(testClick.x, testClick.y);
+                    else hit |= n.clickAt(testClick.x, testClick.y, playCamera);
+                }
+                return hit;
+            }
+        });
+        // END TEMP TEST -----------------------------------------------------------------------------------------
+
         mainMenu = new MainMenuUI(mainMenuUIStage);
         inGameUI = new InGameUI(inGameUIStage);
         mainMenu.loadMainMenu();
 
-    Skin leSkin = new Skin(Gdx.files.internal("src/assets/skin/skin.json"));
-    CutsceneBuilder.DialogueCutscene cutscene = new CutsceneBuilder(inGameUIStage, leSkin) // can go anywhere: in Game.java it acts as an intro, in MainMenu you can connect it to the start button
-    .setInitialBackground("src/assets/CatThumb.png")      // starting background of the scene
-    .setSkippable(true)                                   // shows/hides the "Skip >>" button
-    .addStep("A lone narrator line with no speaker.")     // text only
-    .addStep("System", "Alert: Anomaly detected.")        // speaker, text
+CutsceneBuilder.DialogueCutscene cutscene = new CutsceneBuilder(inGameUIStage, font) // from what i understood, this can be put anywhere, if in game.java itll act as an intro, if Mainmenu then you can connect it to start. 
+    .setInitialBackground("src/assets/CatThumb.png")          // this one is the starting background of the scene
+    .setSkippable(true)                           // this one shows/hides the "Skip >>" button
+    .addStep("A lone narrator line with no speaker.")       // addstep has like 4 stuff seen below
+    .addStep("System", "Alert: Anomaly detected.")         // the name of like the character or the speaker, dialogue text, background ng text, and character portrait
     .addStep(
         "Operator",
         "I'm on it.",
-        "src/assets/CatThumb.png",                        // new background for this step
-        "src/assets/placeholderUser.png"                  // character portrait for this step
+        "src/assets/CatThumb.png",  
+        "src/assets/placeholderUser.png"
     )
     .onComplete(() -> {
-        // Runs automatically once the last line finishes or "Skip >>" is clicked.
-        // Input is already handed back to InputHandler by this point, so nothing to restore.
-        // Put anything you want to happen after the cutscene here, for example:
-        // Game.inGameUI.showInGameUI();
+        // Runs automatically once the last line finishes or "Skip >>" is clicked
+        Game.multiplexer.addProcessor(Game.inputHandler);
     })
-    .build();   // registers the cutscene with InputHandler, but nothing shows yet
-cutscene.start(); // adds it to the stage and starts receiving input
-
+    .build();
+    cutscene.start(); // this one creates a reusable scene in uistage and won't start unless you call .start
     }
 
+ 
     @Override
     public void resize(int width, int height) {
         gameViewport.update(width, height, false);
@@ -121,8 +157,9 @@ cutscene.start(); // adds it to the stage and starts receiving input
     @Override
     public void render() {
  
-        bgColor.render();
-
+        Gdx.gl.glClearColor(0, 0, 0.05f, 1);
+        Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
+ 
         CamControls.mainCamZoomHandler(playCamera, baseGameZoom);  
         CamControls.mainCamPanHandler(playCamera, gameViewport);     
         gameViewport.apply();                                      
@@ -131,6 +168,10 @@ cutscene.start(); // adds it to the stage and starts receiving input
         batch.begin();
         font.draw(batch, "abcdefghijlmnopqlstuvwxyz 0123456789", WORLD_WIDTH/2 - 450, WORLD_HEIGHT/2 + 200);
         batch.draw(node, WORLD_WIDTH/2 - node.getWidth() / 2f, WORLD_HEIGHT/2 - node.getHeight() / 2f);
+        testNode.update(Gdx.graphics.getDeltaTime());   // TEMP TEST
+        testNode2.update(Gdx.graphics.getDeltaTime());  // TEMP TEST
+        testNode.draw(batch);                           // TEMP TEST
+        testNode2.draw(batch);                          // TEMP TEST
         batch.end();
  
         mainMenuViewport.apply();
@@ -160,8 +201,11 @@ cutscene.start(); // adds it to the stage and starts receiving input
         if (font != null) font.dispose();
         if (node != null) node.dispose(); 
         if (playerUser != null) playerUser.dispose();
+        if (testUser1 != null) testUser1.dispose();   // TEMP TEST
+        if (testUser2 != null) testUser2.dispose();   // TEMP TEST
+        Node.disposeUi();
         if (mainMenuUIStage != null) mainMenuUIStage.dispose();
         if (inGameUIStage != null) inGameUIStage.dispose();
-        PlaceholderNode.disposeTexture(); // ADDED to dispose texture after the game is closed, kek
+        NodePlaceTest.TestNode.disposeTexture();   // TEMP TEST
     }
 }

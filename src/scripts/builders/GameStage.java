@@ -24,6 +24,7 @@ public class GameStage {
     private boolean[] avalableNodes;
     private ImageButton button;
     private Label label;
+    
 
     public GameStage(int entry, String stageDesc, int highScore, Vector2 bounds, boolean[] avalableNodes, Skin skin){
         this.entry = entry;
