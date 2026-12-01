@@ -49,9 +49,7 @@ public class MainMenuUI {
         this.uiStage = stage;
 
         skin = new Skin(Gdx.files.internal("src/assets/skin/skin.json"));
-
-        skin = new Skin(Gdx.files.internal("src/assets/skin/skin.json"));
-
+        
         initOptionsMenu();
         initLibrary();
         stageSelectUI = new StageSelectUI(uiStage, skin, this);
@@ -274,7 +272,6 @@ public class MainMenuUI {
     }
 
     public void loadMainMenu(){
-    Game.multiplexer.removeProcessor(Game.inputHandler);
     Game.multiplexer.removeProcessor(Game.mainMenuUIStage);
     Game.multiplexer.addProcessor(0, Game.mainMenuUIStage);
     uiStage.addActor(mainMenuTable);

@@ -7,6 +7,7 @@ import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.*;
 import com.badlogic.gdx.utils.viewport.ExtendViewport;
 
+import scripts.builders.CutsceneBuilder;
 import scripts.control.CamControls;
 import scripts.control.InputHandler;
 import scripts.control.MainMenuUI;
@@ -54,9 +55,7 @@ public class Game implements ApplicationListener {
     @Override
     public void create() {
 
-        //bgColor = new Background(0.75f, 0.75f, 0.75f, 0.75f);
-        Gdx.gl.glClearColor(0.75f, 0.75f, 0.75f, 0.75f);
-        Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
+        bgColor = new Background(0.05f, 0.05f, 0.1f, 1f);
  
         playCamera = new OrthographicCamera();
         uiCamera = new OrthographicCamera();
@@ -88,46 +87,29 @@ public class Game implements ApplicationListener {
         inGameUI = new InGameUI(inGameUIStage);
         mainMenu.loadMainMenu();
 
-        startIntroCutscene();
+    Skin leSkin = new Skin(Gdx.files.internal("src/assets/skin/skin.json"));
+    CutsceneBuilder.DialogueCutscene cutscene = new CutsceneBuilder(inGameUIStage, leSkin) // can go anywhere: in Game.java it acts as an intro, in MainMenu you can connect it to the start button
+    .setInitialBackground("src/assets/CatThumb.png")      // starting background of the scene
+    .setSkippable(true)                                   // shows/hides the "Skip >>" button
+    .addStep("A lone narrator line with no speaker.")     // text only
+    .addStep("System", "Alert: Anomaly detected.")        // speaker, text
+    .addStep(
+        "Operator",
+        "I'm on it.",
+        "src/assets/CatThumb.png",                        // new background for this step
+        "src/assets/placeholderUser.png"                  // character portrait for this step
+    )
+    .onComplete(() -> {
+        // Runs automatically once the last line finishes or "Skip >>" is clicked.
+        // Input is already handed back to InputHandler by this point, so nothing to restore.
+        // Put anything you want to happen after the cutscene here, for example:
+        // Game.inGameUI.showInGameUI();
+    })
+    .build();   // registers the cutscene with InputHandler, but nothing shows yet
+cutscene.start(); // adds it to the stage and starts receiving input
+
     }
 
-    private void startIntroCutscene() {
-        try {
-            Class<?> builderClass = Class.forName("scripts.builders.CutsceneBuilder");
-            java.lang.reflect.Constructor<?> constructor =
-                builderClass.getDeclaredConstructor(Stage.class, BitmapFont.class);
-            constructor.setAccessible(true);
-            Object builder = constructor.newInstance(inGameUIStage, font);
-
-            builder = invokeCutsceneMethod(builder, "setInitialBackground",
-                new Class<?>[] { String.class }, "src/assets/CatThumb.png");
-            builder = invokeCutsceneMethod(builder, "setSkippable",
-                new Class<?>[] { boolean.class }, true);
-            builder = invokeCutsceneMethod(builder, "addStep",
-                new Class<?>[] { String.class }, "A lone narrator line with no speaker.");
-            builder = invokeCutsceneMethod(builder, "addStep",
-                new Class<?>[] { String.class, String.class }, "System", "Alert: Anomaly detected.");
-            builder = invokeCutsceneMethod(builder, "addStep",
-                new Class<?>[] { String.class, String.class, String.class, String.class },
-                "Operator", "I'm on it.", "src/assets/CatThumb.png", "src/assets/placeholderUser.png");
-            builder = invokeCutsceneMethod(builder, "onComplete",
-                new Class<?>[] { Runnable.class }, (Runnable) () -> multiplexer.addProcessor(inputHandler));
-
-            Object cutscene = invokeCutsceneMethod(builder, "build", new Class<?>[0]);
-            invokeCutsceneMethod(cutscene, "start", new Class<?>[0]);
-        } catch (ReflectiveOperationException e) {
-            throw new IllegalStateException("Unable to start intro cutscene", e);
-        }
-    }
-
-    private Object invokeCutsceneMethod(Object target, String methodName, Class<?>[] parameterTypes, Object... args)
-            throws ReflectiveOperationException {
-        java.lang.reflect.Method method = target.getClass().getDeclaredMethod(methodName, parameterTypes);
-        method.setAccessible(true);
-        return method.invoke(target, args);
-    }
-
- 
     @Override
     public void resize(int width, int height) {
         gameViewport.update(width, height, false);
@@ -139,7 +121,7 @@ public class Game implements ApplicationListener {
     @Override
     public void render() {
  
-        //bgColor.render();
+        bgColor.render();
 
         CamControls.mainCamZoomHandler(playCamera, baseGameZoom);  
         CamControls.mainCamPanHandler(playCamera, gameViewport);     

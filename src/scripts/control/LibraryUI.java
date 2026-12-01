@@ -74,8 +74,8 @@ public class LibraryUI {
         this.skin = skin;
         this.onCloseCallback = onCloseCallback;
 
-        panelBgTex = createSolidTexture(0.03f, 0.03f, 0.10f, 0.95f);
-        cardBgTex = createSolidTexture(0.06f, 0.06f, 0.16f, 0.95f);
+        panelBgTex = createSolidTexture(0.03f, 0.03f, 0.10f, 0.9f);
+        cardBgTex = createSolidTexture(0.06f, 0.06f, 0.16f, 0.9f);
 
         registerDefaultEntries();
         buildUI();
