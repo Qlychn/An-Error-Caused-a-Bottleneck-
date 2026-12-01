@@ -11,6 +11,7 @@ import scripts.control.CamControls;
 import scripts.control.InputHandler;
 import scripts.control.MainMenuUI;
 import scripts.control.InGameUI;
+import scripts.game.gameObjects.Background;
 import scripts.game.gameObjects.PlaceholderNode;
 import scripts.game.gameObjects.User;
 import scripts.builders.CutsceneBuilder;
@@ -45,6 +46,7 @@ public class Game implements ApplicationListener {
 
     private Texture node;
     private TextButton exit;                 // background, nodes, links (see GameWorld.java)
+    public Background bgColor;
  
     static public int[] gameResolution = {1920,1080};
     static public float baseGameZoom = 3;
@@ -53,6 +55,10 @@ public class Game implements ApplicationListener {
  
     @Override
     public void create() {
+
+        //bgColor = new Background(0.75f, 0.75f, 0.75f, 0.75f);
+        Gdx.gl.glClearColor(0.75f, 0.75f, 0.75f, 0.75f);
+        Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
  
         playCamera = new OrthographicCamera();
         uiCamera = new OrthographicCamera();
@@ -115,9 +121,8 @@ CutsceneBuilder.DialogueCutscene cutscene = new CutsceneBuilder(inGameUIStage, f
     @Override
     public void render() {
  
-        Gdx.gl.glClearColor(0, 0, 0.05f, 1);
-        Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
- 
+        //bgColor.render();
+
         CamControls.mainCamZoomHandler(playCamera, baseGameZoom);  
         CamControls.mainCamPanHandler(playCamera, gameViewport);     
         gameViewport.apply();                                      
