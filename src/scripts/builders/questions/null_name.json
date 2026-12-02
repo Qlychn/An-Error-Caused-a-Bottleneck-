@@ -1,8 +1,7 @@
 {
   "problem": "NullPointerException on login",
-  "acceptRateChange": -0.25,
-  "reward": 0.32,
-  "maxWrong": 2,
+  "acceptRateChange": -0.11,
+  "reward": 0.12,
   "code": [
     "String name = user.getName();",
     "int length = name.length();",

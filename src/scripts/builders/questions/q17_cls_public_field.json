@@ -1,0 +1,33 @@
+{
+  "problem": "Invalid price accepted from outside",
+  "acceptRateChange": -0.09,
+  "reward": 0.10,
+  "code": [
+    "class HotelRoom {",
+    "    public double pricePerStay;",
+    "}",
+    "room.pricePerStay = -500;"
+  ],
+  "solutions": [
+    {
+      "text": "Make the field private",
+      "correct": true,
+      "lines": [2, 2]
+    },
+    {
+      "text": "Change to float",
+      "correct": false,
+      "lines": [2, 2]
+    },
+    {
+      "text": "Add a validating setter",
+      "correct": true,
+      "lines": [2, 3]
+    },
+    {
+      "text": "Make it static",
+      "correct": false,
+      "lines": [2, 2]
+    }
+  ]
+}

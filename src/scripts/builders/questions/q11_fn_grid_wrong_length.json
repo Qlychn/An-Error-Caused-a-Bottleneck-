@@ -1,0 +1,35 @@
+{
+  "problem": "2D grid columns are never filled",
+  "acceptRateChange": -0.09,
+  "reward": 0.10,
+  "code": [
+    "int[][] grid = new int[3][4];",
+    "for (int r = 0; r < grid.length; r++) {",
+    "    for (int c = 0; c < grid.length; c++) {",
+    "        grid[r][c] = r * c;",
+    "    }",
+    "}"
+  ],
+  "solutions": [
+    {
+      "text": "Start c at 1",
+      "correct": false,
+      "lines": [3, 3]
+    },
+    {
+      "text": "Use grid[r].length",
+      "correct": true,
+      "lines": [3, 3]
+    },
+    {
+      "text": "Use grid[0].length",
+      "correct": true,
+      "lines": [3, 3]
+    },
+    {
+      "text": "Swap r and c",
+      "correct": false,
+      "lines": [4, 4]
+    }
+  ]
+}

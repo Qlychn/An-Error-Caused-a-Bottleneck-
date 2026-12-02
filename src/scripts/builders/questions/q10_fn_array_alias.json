@@ -1,0 +1,33 @@
+{
+  "problem": "Changing rooms also changes backup",
+  "acceptRateChange": -0.11,
+  "reward": 0.12,
+  "code": [
+    "int[] rooms = {101, 102, 103};",
+    "int[] backup = rooms;",
+    "rooms[0] = 999;",
+    "System.out.println(backup[0]); // 999"
+  ],
+  "solutions": [
+    {
+      "text": "Use Arrays.copyOf",
+      "correct": true,
+      "lines": [2, 2]
+    },
+    {
+      "text": "Compare with ==",
+      "correct": false,
+      "lines": [4, 4]
+    },
+    {
+      "text": "Make rooms final",
+      "correct": false,
+      "lines": [1, 1]
+    },
+    {
+      "text": "Use rooms.clone()",
+      "correct": true,
+      "lines": [2, 2]
+    }
+  ]
+}

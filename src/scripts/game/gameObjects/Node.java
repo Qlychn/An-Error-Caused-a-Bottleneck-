@@ -419,8 +419,8 @@ public abstract class Node {
     /**
      * Zoom-lerps the camera onto this node (middle-left of the screen), then slides in the question box.
      * Picks a random valid .json from QUESTIONS_DIR. When it starts the error hits: efficiency += acceptRateChange.
-     * Solving adds the reward to efficiency (bigger when efficiency is low). Failing (maxWrong reached) debuffs it
-     * by how many correct answers were missed.
+     * The player gets 2 picks. Every correct pick adds the full reward to efficiency; if both picks are wrong the
+     * node is debuffed by (error x (1.2 + 1% per 1% efficiency below 100)) / 2.
      * onFinished (may be null) gets true if solved, false if failed. Pan/zoom is blocked until it closes.
      */
     public void startQuestion(final OrthographicCamera cam, final Consumer<Boolean> onFinished) {
@@ -485,10 +485,11 @@ public abstract class Node {
         box.addActor(rewardLabel);
         final Runnable refreshHeader = () -> {
             String a = q.correctCount + "/" + q.totalCorrect + " Answers correct";
-            if (q.maxWrong > 0) a += "  (Wrong " + q.wrongCount + "/" + q.maxWrong + ")";
+            a += "  (Picks " + q.picksUsed() + "/" + Question.MAX_PICKS + ")";
             qSetCentered(answersLabel, font, a, 1.8f * s, hexW, hexCx, H * 0.925f);
-            if (!q.isSolved() && !q.isFailed())
-                qSetCentered(rewardLabel, font, q.reward != 0f ? "Reward: " + qPercent(q.reward) + " user accept rate" : "",
+            if (!q.isFinished())
+                qSetCentered(rewardLabel, font, q.reward != 0f ? "Reward: " + qPercent(q.reward) + " per correct answer"
+                                + (qRedemption(efficiency) > 0f ? "  (+" + Math.round(qRedemption(efficiency) * 100f) + "% redemption)" : "") : "",
                         1.6f * s, hexW, hexCx, H * 0.873f);
         };
         refreshHeader.run();
@@ -545,17 +546,17 @@ public abstract class Node {
             }
             refreshHeader.run();
 
-            if (q.isSolved() || q.isFailed()) {
+            if (q.isFinished()) {
                 done[0] = true;
                 float before = efficiency;
-                if (q.isSolved()) {
-                    setEfficiency(efficiency + qGain(q.reward, efficiency));
+                if (q.correctCount > 0) {
+                    setEfficiency(efficiency + qGain(q, efficiency));
                     soundFixed();
                 } else {
-                    setEfficiency(efficiency - qFailDebuff(q));
+                    setEfficiency(efficiency - qFailDebuff(q, efficiency));
                 }
                 float change = efficiency - before;      // what really changed (after the min / max limits)
-                qSetCentered(rewardLabel, font, (q.isSolved() ? "Solved!  " : "Failed - too many wrong answers  ")
+                qSetCentered(rewardLabel, font, (q.isSolved() ? "Solved!  " : q.correctCount > 0 ? "Partly right  " : "Failed - both picks wrong  ")
                         + qPercent(change) + " user accept rate", 1.6f * s, hexW, hexCx, H * 0.873f);
                 stage.addAction(Actions.sequence(Actions.delay(QUESTION_CLOSE_DELAY), Actions.run(close)));
             }

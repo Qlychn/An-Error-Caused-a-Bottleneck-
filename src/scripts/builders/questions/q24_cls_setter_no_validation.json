@@ -1,0 +1,32 @@
+{
+  "problem": "Setter allows negative price",
+  "acceptRateChange": -0.13,
+  "reward": 0.14,
+  "code": [
+    "void setPrice(double price) {",
+    "    this.pricePerStay = price;",
+    "}"
+  ],
+  "solutions": [
+    {
+      "text": "Make setter private",
+      "correct": false,
+      "lines": [1, 1]
+    },
+    {
+      "text": "Reject price <= 0",
+      "correct": true,
+      "lines": [2, 2]
+    },
+    {
+      "text": "Make price final",
+      "correct": false,
+      "lines": [2, 2]
+    },
+    {
+      "text": "Throw IllegalArgument",
+      "correct": true,
+      "lines": [1, 3]
+    }
+  ]
+}

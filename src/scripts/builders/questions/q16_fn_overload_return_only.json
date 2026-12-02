@@ -1,0 +1,31 @@
+{
+  "problem": "Compile error: duplicate method",
+  "acceptRateChange": -0.09,
+  "reward": 0.10,
+  "code": [
+    "int price(int nights) { return nights * 100; }",
+    "double price(int nights) { return nights * 99.5; }"
+  ],
+  "solutions": [
+    {
+      "text": "Change the parameters",
+      "correct": true,
+      "lines": [2, 2]
+    },
+    {
+      "text": "Rename second method",
+      "correct": true,
+      "lines": [2, 2]
+    },
+    {
+      "text": "Make it static",
+      "correct": false,
+      "lines": [2, 2]
+    },
+    {
+      "text": "Add public to both",
+      "correct": false,
+      "lines": [1, 2]
+    }
+  ]
+}

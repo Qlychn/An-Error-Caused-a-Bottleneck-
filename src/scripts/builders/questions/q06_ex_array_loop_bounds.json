@@ -1,0 +1,33 @@
+{
+  "problem": "ArrayIndexOutOfBoundsException in the loop",
+  "acceptRateChange": -0.09,
+  "reward": 0.10,
+  "code": [
+    "String[] guests = new String[3];",
+    "for (int i = 0; i <= guests.length; i++) {",
+    "    guests[i] = \"Guest \" + i;",
+    "}"
+  ],
+  "solutions": [
+    {
+      "text": "Start i at 1",
+      "correct": false,
+      "lines": [2, 2]
+    },
+    {
+      "text": "Catch NullPointerException",
+      "correct": false,
+      "lines": [3, 3]
+    },
+    {
+      "text": "Use i < guests.length",
+      "correct": true,
+      "lines": [2, 2]
+    },
+    {
+      "text": "Make the array size 4",
+      "correct": true,
+      "lines": [1, 1]
+    }
+  ]
+}

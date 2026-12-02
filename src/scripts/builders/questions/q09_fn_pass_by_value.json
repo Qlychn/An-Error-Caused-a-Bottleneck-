@@ -1,0 +1,35 @@
+{
+  "problem": "Stay count never changes after the call",
+  "acceptRateChange": -0.13,
+  "reward": 0.14,
+  "code": [
+    "void addNight(int nights) {",
+    "    nights = nights + 1;",
+    "}",
+    "int stay = 2;",
+    "addNight(stay);",
+    "System.out.println(stay); // still 2"
+  ],
+  "solutions": [
+    {
+      "text": "Pass an int[] and edit it",
+      "correct": true,
+      "lines": [1, 2]
+    },
+    {
+      "text": "Mark the parameter final",
+      "correct": false,
+      "lines": [1, 1]
+    },
+    {
+      "text": "Return and assign",
+      "correct": true,
+      "lines": [1, 5]
+    },
+    {
+      "text": "Make addNight static",
+      "correct": false,
+      "lines": [1, 1]
+    }
+  ]
+}

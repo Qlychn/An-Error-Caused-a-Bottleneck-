@@ -1,0 +1,32 @@
+{
+  "problem": "Compile error: cannot extend two classes",
+  "acceptRateChange": -0.13,
+  "reward": 0.14,
+  "code": [
+    "class Room { }",
+    "class Amenity { }",
+    "class Suite extends Room, Amenity { }"
+  ],
+  "solutions": [
+    {
+      "text": "Make Amenity an interface",
+      "correct": true,
+      "lines": [2, 3]
+    },
+    {
+      "text": "Extend only one class",
+      "correct": true,
+      "lines": [3, 3]
+    },
+    {
+      "text": "Use & instead of comma",
+      "correct": false,
+      "lines": [3, 3]
+    },
+    {
+      "text": "Make both abstract",
+      "correct": false,
+      "lines": [1, 2]
+    }
+  ]
+}

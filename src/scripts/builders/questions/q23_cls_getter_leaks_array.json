@@ -1,0 +1,35 @@
+{
+  "problem": "Callers can modify private data",
+  "acceptRateChange": -0.14,
+  "reward": 0.15,
+  "code": [
+    "class Hotel {",
+    "    private String[] guests = new String[10];",
+    "    public String[] getGuests() {",
+    "        return guests;",
+    "    }",
+    "}"
+  ],
+  "solutions": [
+    {
+      "text": "Make getter static",
+      "correct": false,
+      "lines": [3, 3]
+    },
+    {
+      "text": "Return unmodifiable list",
+      "correct": true,
+      "lines": [3, 5]
+    },
+    {
+      "text": "Make guests public",
+      "correct": false,
+      "lines": [2, 2]
+    },
+    {
+      "text": "Return a copy (clone)",
+      "correct": true,
+      "lines": [4, 4]
+    }
+  ]
+}

@@ -1,8 +1,7 @@
 {
   "problem": "Too much redundancy in software",
-  "acceptRateChange": -0.30,
-  "reward": 0.38,
-  "maxWrong": 2,
+  "acceptRateChange": -0.11,
+  "reward": 0.12,
   "code": [
     "double priceWithTaxFood(double price) {",
     "    return price + price * 0.12;",

@@ -1,0 +1,35 @@
+{
+  "problem": "Compile error: cannot override tax()",
+  "acceptRateChange": -0.14,
+  "reward": 0.15,
+  "code": [
+    "class Room {",
+    "    final double tax() { return 0.12; }",
+    "}",
+    "class Suite extends Room {",
+    "    double tax() { return 0.15; }",
+    "}"
+  ],
+  "solutions": [
+    {
+      "text": "Remove final in Room",
+      "correct": true,
+      "lines": [2, 2]
+    },
+    {
+      "text": "Remove Suite.tax()",
+      "correct": true,
+      "lines": [5, 5]
+    },
+    {
+      "text": "Add static to Suite.tax",
+      "correct": false,
+      "lines": [5, 5]
+    },
+    {
+      "text": "Make Suite final",
+      "correct": false,
+      "lines": [4, 4]
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "problem": "Compile error: constructor not found",
+  "acceptRateChange": -0.11,
+  "reward": 0.12,
+  "code": [
+    "class HotelRoom {",
+    "    HotelRoom(int number) { }",
+    "}",
+    "HotelRoom r = new HotelRoom();"
+  ],
+  "solutions": [
+    {
+      "text": "Add a no-arg ctor",
+      "correct": true,
+      "lines": [2, 2]
+    },
+    {
+      "text": "Make class abstract",
+      "correct": false,
+      "lines": [1, 1]
+    },
+    {
+      "text": "Pass an int argument",
+      "correct": true,
+      "lines": [4, 4]
+    },
+    {
+      "text": "Rename the ctor",
+      "correct": false,
+      "lines": [2, 2]
+    }
+  ]
+}

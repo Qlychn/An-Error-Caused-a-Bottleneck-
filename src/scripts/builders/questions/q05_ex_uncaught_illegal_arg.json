@@ -1,0 +1,35 @@
+{
+  "problem": "Program crashes with an uncaught exception",
+  "acceptRateChange": -0.11,
+  "reward": 0.12,
+  "code": [
+    "void checkIn(int room) {",
+    "    if (room < 0) {",
+    "        throw new IllegalArgumentException(\"Bad room\");",
+    "    }",
+    "}",
+    "checkIn(-1);"
+  ],
+  "solutions": [
+    {
+      "text": "Replace throw with throws",
+      "correct": false,
+      "lines": [3, 3]
+    },
+    {
+      "text": "Wrap the call in try-catch",
+      "correct": true,
+      "lines": [6, 6]
+    },
+    {
+      "text": "Validate before calling",
+      "correct": true,
+      "lines": [6, 6]
+    },
+    {
+      "text": "Remove the if check",
+      "correct": false,
+      "lines": [2, 4]
+    }
+  ]
+}

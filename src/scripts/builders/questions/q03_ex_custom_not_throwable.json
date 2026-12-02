@@ -1,0 +1,35 @@
+{
+  "problem": "Custom exception cannot be thrown",
+  "acceptRateChange": -0.13,
+  "reward": 0.14,
+  "code": [
+    "class RoomFullException {",
+    "    RoomFullException(String msg) {",
+    "        super(msg);",
+    "    }",
+    "}",
+    "throw new RoomFullException(\"Full\");"
+  ],
+  "solutions": [
+    {
+      "text": "Handle or declare it",
+      "correct": true,
+      "lines": [6, 6]
+    },
+    {
+      "text": "Extend Exception",
+      "correct": true,
+      "lines": [1, 1]
+    },
+    {
+      "text": "Remove the super call",
+      "correct": false,
+      "lines": [3, 3]
+    },
+    {
+      "text": "Make constructor static",
+      "correct": false,
+      "lines": [2, 2]
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "problem": "Compile error: Room has no default constructor",
+  "acceptRateChange": -0.09,
+  "reward": 0.10,
+  "code": [
+    "class Room {",
+    "    Room(int number) { }",
+    "}",
+    "class Suite extends Room {",
+    "    Suite() { }",
+    "}"
+  ],
+  "solutions": [
+    {
+      "text": "Call super(number)",
+      "correct": true,
+      "lines": [5, 5]
+    },
+    {
+      "text": "Add no-arg ctor to Room",
+      "correct": true,
+      "lines": [2, 2]
+    },
+    {
+      "text": "Use this() in Suite",
+      "correct": false,
+      "lines": [5, 5]
+    },
+    {
+      "text": "Make Room final",
+      "correct": false,
+      "lines": [1, 1]
+    }
+  ]
+}

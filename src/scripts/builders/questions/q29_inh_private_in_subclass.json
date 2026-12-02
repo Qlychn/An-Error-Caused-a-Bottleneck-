@@ -1,0 +1,35 @@
+{
+  "problem": "Compile error: number is private",
+  "acceptRateChange": -0.14,
+  "reward": 0.15,
+  "code": [
+    "class Room {",
+    "    private int number;",
+    "}",
+    "class Suite extends Room {",
+    "    int get() { return number; }",
+    "}"
+  ],
+  "solutions": [
+    {
+      "text": "Use super.number",
+      "correct": false,
+      "lines": [5, 5]
+    },
+    {
+      "text": "Add a getter in Room",
+      "correct": true,
+      "lines": [2, 2]
+    },
+    {
+      "text": "Make Suite public",
+      "correct": false,
+      "lines": [4, 4]
+    },
+    {
+      "text": "Make number protected",
+      "correct": true,
+      "lines": [2, 2]
+    }
+  ]
+}

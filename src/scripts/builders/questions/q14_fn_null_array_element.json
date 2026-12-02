@@ -1,0 +1,31 @@
+{
+  "problem": "NullPointerException on an array element",
+  "acceptRateChange": -0.13,
+  "reward": 0.14,
+  "code": [
+    "String[] rooms = new String[3];",
+    "int len = rooms[0].length();"
+  ],
+  "solutions": [
+    {
+      "text": "Null-check before use",
+      "correct": true,
+      "lines": [2, 2]
+    },
+    {
+      "text": "Use rooms.length()",
+      "correct": false,
+      "lines": [2, 2]
+    },
+    {
+      "text": "Assign rooms[0] first",
+      "correct": true,
+      "lines": [1, 2]
+    },
+    {
+      "text": "Use new String[0]",
+      "correct": false,
+      "lines": [1, 1]
+    }
+  ]
+}

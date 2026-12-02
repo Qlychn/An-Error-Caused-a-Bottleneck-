@@ -1,0 +1,33 @@
+{
+  "problem": "Room counter always shows 1",
+  "acceptRateChange": -0.09,
+  "reward": 0.10,
+  "code": [
+    "class HotelRoom {",
+    "    private int totalRooms = 0;",
+    "    HotelRoom() { totalRooms++; }",
+    "}"
+  ],
+  "solutions": [
+    {
+      "text": "Count in a shared manager",
+      "correct": true,
+      "lines": [2, 3]
+    },
+    {
+      "text": "Make totalRooms static",
+      "correct": true,
+      "lines": [2, 2]
+    },
+    {
+      "text": "Make it final",
+      "correct": false,
+      "lines": [2, 2]
+    },
+    {
+      "text": "Make ctor static",
+      "correct": false,
+      "lines": [3, 3]
+    }
+  ]
+}

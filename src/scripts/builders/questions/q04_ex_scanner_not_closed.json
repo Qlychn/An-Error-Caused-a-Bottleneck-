@@ -1,0 +1,36 @@
+{
+  "problem": "Scanner leaks when another exception is thrown",
+  "acceptRateChange": -0.11,
+  "reward": 0.12,
+  "code": [
+    "Scanner in = new Scanner(System.in);",
+    "try {",
+    "    int n = in.nextInt();",
+    "} catch (InputMismatchException e) {",
+    "    System.out.println(\"Numbers only\");",
+    "}",
+    "in.close();"
+  ],
+  "solutions": [
+    {
+      "text": "Catch Throwable",
+      "correct": false,
+      "lines": [4, 4]
+    },
+    {
+      "text": "Close it before try",
+      "correct": false,
+      "lines": [1, 1]
+    },
+    {
+      "text": "Close in a finally block",
+      "correct": true,
+      "lines": [7, 7]
+    },
+    {
+      "text": "Use try-with-resources",
+      "correct": true,
+      "lines": [1, 2]
+    }
+  ]
+}

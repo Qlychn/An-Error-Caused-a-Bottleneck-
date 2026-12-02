@@ -1,0 +1,36 @@
+{
+  "problem": "No matching constructor found",
+  "acceptRateChange": -0.13,
+  "reward": 0.14,
+  "code": [
+    "class HotelRoom {",
+    "    private int roomNumber;",
+    "    public void HotelRoom(int n) {",
+    "        roomNumber = n;",
+    "    }",
+    "}",
+    "HotelRoom r = new HotelRoom(101);"
+  ],
+  "solutions": [
+    {
+      "text": "Add a return",
+      "correct": false,
+      "lines": [4, 4]
+    },
+    {
+      "text": "Remove void",
+      "correct": true,
+      "lines": [3, 3]
+    },
+    {
+      "text": "Make it static",
+      "correct": false,
+      "lines": [3, 3]
+    },
+    {
+      "text": "Write a real constructor",
+      "correct": true,
+      "lines": [3, 5]
+    }
+  ]
+}

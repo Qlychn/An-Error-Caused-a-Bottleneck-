@@ -1,0 +1,36 @@
+{
+  "problem": "Compile error: unreachable catch block",
+  "acceptRateChange": -0.14,
+  "reward": 0.15,
+  "code": [
+    "try {",
+    "    room.book();",
+    "} catch (Exception e) {",
+    "    System.out.println(\"General error\");",
+    "} catch (RoomUnavailableException e) {",
+    "    System.out.println(\"Room taken\");",
+    "}"
+  ],
+  "solutions": [
+    {
+      "text": "Remove the general catch",
+      "correct": true,
+      "lines": [3, 4]
+    },
+    {
+      "text": "Add throws Exception",
+      "correct": false,
+      "lines": [1, 1]
+    },
+    {
+      "text": "Rename e to ex",
+      "correct": false,
+      "lines": [5, 5]
+    },
+    {
+      "text": "Put specific catch first",
+      "correct": true,
+      "lines": [3, 6]
+    }
+  ]
+}

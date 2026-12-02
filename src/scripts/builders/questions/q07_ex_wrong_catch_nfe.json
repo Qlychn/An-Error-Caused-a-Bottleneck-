@@ -1,0 +1,35 @@
+{
+  "problem": "NumberFormatException is not handled",
+  "acceptRateChange": -0.14,
+  "reward": 0.15,
+  "code": [
+    "String input = \"12A\";",
+    "try {",
+    "    int rooms = Integer.parseInt(input);",
+    "} catch (NullPointerException e) {",
+    "    System.out.println(\"Invalid\");",
+    "}"
+  ],
+  "solutions": [
+    {
+      "text": "Validate digits first",
+      "correct": true,
+      "lines": [1, 3]
+    },
+    {
+      "text": "Add an empty finally",
+      "correct": false,
+      "lines": [6, 6]
+    },
+    {
+      "text": "Use Integer.valueOf",
+      "correct": false,
+      "lines": [3, 3]
+    },
+    {
+      "text": "Catch parse error",
+      "correct": true,
+      "lines": [4, 4]
+    }
+  ]
+}

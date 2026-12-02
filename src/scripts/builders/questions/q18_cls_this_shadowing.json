@@ -1,0 +1,35 @@
+{
+  "problem": "roomNumber is never set",
+  "acceptRateChange": -0.14,
+  "reward": 0.15,
+  "code": [
+    "class HotelRoom {",
+    "    private int roomNumber;",
+    "    HotelRoom(int roomNumber) {",
+    "        roomNumber = roomNumber;",
+    "    }",
+    "}"
+  ],
+  "solutions": [
+    {
+      "text": "Make field static",
+      "correct": false,
+      "lines": [2, 2]
+    },
+    {
+      "text": "Use this.roomNumber",
+      "correct": true,
+      "lines": [4, 4]
+    },
+    {
+      "text": "Rename the parameter",
+      "correct": true,
+      "lines": [3, 4]
+    },
+    {
+      "text": "Make field public",
+      "correct": false,
+      "lines": [2, 2]
+    }
+  ]
+}

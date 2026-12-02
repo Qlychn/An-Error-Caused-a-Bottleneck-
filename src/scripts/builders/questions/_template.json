@@ -1,8 +1,7 @@
 {
   "problem": "Describe the error here",
-  "acceptRateChange": -0.30,
-  "reward": 0.38,
-  "maxWrong": 2,
+  "acceptRateChange": -0.11,
+  "reward": 0.12,
   "code": [
     "line 1 of the snippet",
     "line 2 of the snippet",

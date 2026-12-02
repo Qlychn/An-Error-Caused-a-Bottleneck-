@@ -1,0 +1,35 @@
+{
+  "problem": "Compile error: roomNumber has private access",
+  "acceptRateChange": -0.13,
+  "reward": 0.14,
+  "code": [
+    "class HotelRoom { private int roomNumber; }",
+    "class Desk {",
+    "    void show(HotelRoom r) {",
+    "        System.out.println(r.roomNumber);",
+    "    }",
+    "}"
+  ],
+  "solutions": [
+    {
+      "text": "Make Desk private",
+      "correct": false,
+      "lines": [2, 2]
+    },
+    {
+      "text": "Add a public getter",
+      "correct": true,
+      "lines": [1, 1]
+    },
+    {
+      "text": "Remove private modifier",
+      "correct": true,
+      "lines": [1, 1]
+    },
+    {
+      "text": "Use r.this.roomNumber",
+      "correct": false,
+      "lines": [4, 4]
+    }
+  ]
+}

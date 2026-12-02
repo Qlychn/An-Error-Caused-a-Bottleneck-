@@ -24,12 +24,14 @@ public class Question {
     public String problem;
     public boolean hasAcceptRateChange;
     public float acceptRateChange;     // -0.30 = "User accept rate -30%"
-    public float reward;               // 0.15 = +15% userAcceptRate when solved (0 if not given)
-    public int maxWrong = -1;          // -1 = unlimited. Otherwise the question FAILS once this many wrong answers were picked
+    public float reward;               // 0.15 = +15% userAcceptRate for EACH correct answer picked (0 if not given)
     public String[] code;
     public String[] text;              // solution labels
     public boolean[] correct;
     public int[][] lines;              // per solution: {first, last} (1-based) or null when it has no "lines"
+
+    /** The player can only pick this many options per question (right or wrong). */
+    public static final int MAX_PICKS = 2;
 
     // ---------------------------------------------------------- live state
     public boolean[] picked;
@@ -39,16 +41,22 @@ public class Question {
 
     /** Marks solution i as picked. Returns true if it was a correct one. Ignores repeat picks. */
     public boolean pick(int i) {
-        if (i < 0 || i >= text.length || picked[i]) return false;
+        if (i < 0 || i >= text.length || picked[i] || isFinished()) return false;
         picked[i] = true;
         if (correct[i]) { correctCount++; return true; }
         wrongCount++;
         return false;
     }
 
+    public int picksUsed() { return correctCount + wrongCount; }
+
     public boolean isSolved() { return correctCount >= totalCorrect; }
 
-    public boolean isFailed() { return maxWrong > 0 && wrongCount >= maxWrong; }
+    /** Out of picks with nothing correct (both picks wrong). */
+    public boolean isFailed() { return picksUsed() >= MAX_PICKS && correctCount == 0; }
+
+    /** The question ends when every correct answer is found OR the player has used all of their picks. */
+    public boolean isFinished() { return isSolved() || picksUsed() >= MAX_PICKS; }
 
     // ---------------------------------------------------------- loading
     private static final Random RNG = new Random();
@@ -114,13 +122,6 @@ public class Question {
         if (reward != null) {
             if (!(reward instanceof Number)) throw new IllegalArgumentException("\"reward\" must be a number like 0.15");
             q.reward = ((Number) reward).floatValue();
-        }
-
-        Object maxWrong = o.opt("maxWrong");
-        if (maxWrong != null) {
-            if (!(maxWrong instanceof Number) || ((Number) maxWrong).intValue() < 1)
-                throw new IllegalArgumentException("\"maxWrong\" must be a whole number >= 1 (or leave it out for unlimited)");
-            q.maxWrong = ((Number) maxWrong).intValue();
         }
 
         JSONArray code = o.optJSONArray("code");

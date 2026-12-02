@@ -26,22 +26,35 @@ public final class NodeSupport {
     // ---- efficiency rules (tune these numbers) -----------------------------------------------------------------
     static final float EFFICIENCY_MIN = 0.1f;      // a node is never fully dead, so the player can always recover
     static final float EFFICIENCY_MAX = 2f;        // success may push a node above 1, but not forever
-    static final float COMEBACK_BONUS = 1f;        // a success gives (1 + COMEBACK_BONUS * missing efficiency) x its reward
-    static final float FAIL_DEBUFF_FACTOR = 0.5f;  // a total failure costs this share of the error's size
+    static final float FAIL_BASE_MULT = 1.2f;      // debuff multiplier at full efficiency (1.2 = 120%)
+    static final float REDEMPTION_MIN = 0.10f;     // reward boost as soon as efficiency drops below 1.00 (+10%)
+    static final float REDEMPTION_MAX = 0.15f;     // reward boost at or below REDEMPTION_FULL_AT (+15%)
+    static final float REDEMPTION_FULL_AT = 0.5f;  // efficiency where the boost reaches its maximum
 
     static float qClampEfficiency(float e) {
         return MathUtils.clamp(e, EFFICIENCY_MIN, EFFICIENCY_MAX);
     }
 
-    /** Efficiency gained for solving: the reward, boosted the lower the node's efficiency is (1.0 = no boost). */
-    static float qGain(float reward, float efficiency) {
-        return reward * (1f + COMEBACK_BONUS * Math.max(0f, 1f - efficiency));
+    /** Redemption: 0 when efficiency >= 1.00, otherwise a 10% - 15% reward boost (bigger the lower the efficiency). */
+    static float qRedemption(float efficiency) {
+        if (efficiency >= 1f) return 0f;
+        float t = MathUtils.clamp((1f - efficiency) / (1f - REDEMPTION_FULL_AT), 0f, 1f);
+        return REDEMPTION_MIN + (REDEMPTION_MAX - REDEMPTION_MIN) * t;
     }
 
-    /** Extra efficiency lost for failing: the error's size x FAIL_DEBUFF_FACTOR x the share of correct answers missed. */
-    static float qFailDebuff(Question q) {
-        float severity = 1f - (float) q.correctCount / q.totalCorrect;   // 1 = found none, close to 0 = found almost all
-        return Math.abs(q.acceptRateChange) * FAIL_DEBUFF_FACTOR * severity;
+    /** Efficiency gained: every correct pick gives the full reward (2 correct = double), x redemption boost if the node is below 1.00. */
+    static float qGain(Question q, float efficiency) {
+        return q.reward * q.correctCount * (1f + qRedemption(efficiency));
+    }
+
+    /**
+     * Efficiency lost when BOTH picks are wrong: (efficiency reduced x multiplier) / 2.
+     * efficiency reduced = the error's size |acceptRateChange|.
+     * multiplier = 1.2, plus 1% (0.01) for every 1% the node's efficiency is below 100%.
+     */
+    static float qFailDebuff(Question q, float efficiency) {
+        float mult = FAIL_BASE_MULT + Math.max(0f, 1f - efficiency);
+        return Math.abs(q.acceptRateChange) * mult / 2f;
     }
 
     /** 0.15 -> "+15%", -0.30 -> "-30%". */

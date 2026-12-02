@@ -1,0 +1,34 @@
+{
+  "problem": "Wrapped exception loses the original cause",
+  "acceptRateChange": -0.13,
+  "reward": 0.14,
+  "code": [
+    "try {",
+    "    process();",
+    "} catch (IOException e) {",
+    "    throw new RuntimeException(\"Failed\");",
+    "}"
+  ],
+  "solutions": [
+    {
+      "text": "Catch Exception instead",
+      "correct": false,
+      "lines": [3, 3]
+    },
+    {
+      "text": "Pass e as the cause",
+      "correct": true,
+      "lines": [4, 4]
+    },
+    {
+      "text": "Remove the throw",
+      "correct": false,
+      "lines": [4, 4]
+    },
+    {
+      "text": "Log e before throwing",
+      "correct": true,
+      "lines": [3, 4]
+    }
+  ]
+}

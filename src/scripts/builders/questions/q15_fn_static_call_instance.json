@@ -1,0 +1,33 @@
+{
+  "problem": "Compile error: non-static method call",
+  "acceptRateChange": -0.11,
+  "reward": 0.12,
+  "code": [
+    "public class Util {",
+    "    int twice(int x) { return x * 2; }",
+    "}",
+    "int r = Util.twice(4);"
+  ],
+  "solutions": [
+    {
+      "text": "Call on new Util()",
+      "correct": true,
+      "lines": [4, 4]
+    },
+    {
+      "text": "Make x final",
+      "correct": false,
+      "lines": [2, 2]
+    },
+    {
+      "text": "Make Util abstract",
+      "correct": false,
+      "lines": [1, 1]
+    },
+    {
+      "text": "Make twice static",
+      "correct": true,
+      "lines": [2, 2]
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "problem": "Printing a room shows HotelRoom@1b6d3586",
+  "acceptRateChange": -0.11,
+  "reward": 0.12,
+  "code": [
+    "HotelRoom room = new HotelRoom(101);",
+    "System.out.println(room);"
+  ],
+  "solutions": [
+    {
+      "text": "Call room.print()",
+      "correct": false,
+      "lines": [2, 2]
+    },
+    {
+      "text": "Print a getter value",
+      "correct": true,
+      "lines": [2, 2]
+    },
+    {
+      "text": "Override hashCode()",
+      "correct": false,
+      "lines": [2, 2]
+    },
+    {
+      "text": "Override toString()",
+      "correct": true,
+      "lines": [2, 2]
+    }
+  ]
+}

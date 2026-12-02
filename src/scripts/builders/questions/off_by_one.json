@@ -1,8 +1,7 @@
 {
   "problem": "Crash while reading the user list",
-  "acceptRateChange": -0.20,
-  "reward": 0.25,
-  "maxWrong": 2,
+  "acceptRateChange": -0.09,
+  "reward": 0.10,
   "code": [
     "int[] users = new int[10];",
     "int total = 0;",
