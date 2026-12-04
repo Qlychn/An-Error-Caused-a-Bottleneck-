@@ -1,0 +1,27 @@
+
+WarningButton.png
+size: 512, 512
+format: RGBA8888
+filter: Linear, Linear
+repeat: none
+WarningButtonDown
+  rotate: false
+  xy: 1, 1
+  size: 220, 220
+  orig: 220, 220
+  offset: 0, 0
+  index: -1
+WarningButtonInactive
+  rotate: false
+  xy: 1, 223
+  size: 220, 220
+  orig: 220, 220
+  offset: 0, 0
+  index: -1
+WarningButtonUp
+  rotate: false
+  xy: 223, 223
+  size: 220, 220
+  orig: 220, 220
+  offset: 0, 0
+  index: -1

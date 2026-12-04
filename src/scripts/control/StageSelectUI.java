@@ -1,6 +1,5 @@
 package scripts.control;
 
-import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.ui.Skin;
@@ -15,7 +14,7 @@ public class StageSelectUI {
     private final Stage uiStage;
     private final MainMenuUI mainMenu;
     private Table stageSelectTable;
-    private GameStage stage1, stage2, stage3;
+    private GameStage tutorial, stage1, stage2, practice, stage3, sandbox;
 
     Skin skin;
 
@@ -29,44 +28,68 @@ public class StageSelectUI {
 
     public void initStageSelect(){
 
-        stage1 = new GameStage(1, "Stage 1", 0, new Vector2(100, 100), new boolean[]{true, false}, skin);
-        stage2 = new GameStage(2, "Stage 2", 5000, new Vector2(100, 100), new boolean[]{true, true}, skin);
-        stage3 = new GameStage(3, "Stage 3", 80000, new Vector2(100, 100), new boolean[]{true, true}, skin);
+        tutorial = new scripts.stages.TutorialStage(skin);
+        stage1 = new scripts.stages.testStage1(skin);
+        stage2 = new scripts.stages.Stage2(skin);
+        practice = new scripts.stages.RouterValidatorPractice(skin);
+        stage3 = new scripts.stages.Stage3(skin);
+        sandbox = new scripts.stages.SandboxStage(skin);
+
+        tutorial.getButton().addListener(new ChangeListener() {
+            @Override
+            public void changed(ChangeEvent event, Actor actor) {
+                Game.openStage(tutorial);
+            }
+        });
 
         stage1.getButton().addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
-                mainMenu.unloadMainMenu();
-                Game.inGameUI.hideInGameUI();
-                stage1.startStage();
+                Game.openStage(stage1);
             }
         });
 
         stage2.getButton().addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
-                mainMenu.unloadMainMenu();
-                Game.inGameUI.hideInGameUI();
-                stage2.startStage();
+                Game.openStage(stage2);
+            }
+        });
+
+        practice.getButton().addListener(new ChangeListener() {
+            @Override
+            public void changed(ChangeEvent event, Actor actor) {
+                Game.openStage(practice);
             }
         });
 
         stage3.getButton().addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
-                mainMenu.unloadMainMenu();
-                Game.inGameUI.hideInGameUI();
-                stage3.startStage();
+                Game.openStage(stage3);
+            }
+        });
+
+        sandbox.getButton().addListener(new ChangeListener() {
+            @Override
+            public void changed(ChangeEvent event, Actor actor) {
+                Game.openStage(sandbox);
             }
         });
 
         stageSelectTable = new Table();
         stageSelectTable.align(Align.right);
-        stageSelectTable.add(stage1.getButton()).width(500).height(70).pad(10);
+        stageSelectTable.add(tutorial.getButton()).width(760).height(95).pad(12);
         stageSelectTable.row();
-        stageSelectTable.add(stage2.getButton()).width(500).height(70).pad(10);
+        stageSelectTable.add(stage1.getButton()).width(760).height(95).pad(12);
         stageSelectTable.row();
-        stageSelectTable.add(stage3.getButton()).width(500).height(70).pad(10);
+        stageSelectTable.add(stage2.getButton()).width(760).height(95).pad(12);
+        stageSelectTable.row();
+        stageSelectTable.add(practice.getButton()).width(760).height(95).pad(12);
+        stageSelectTable.row();
+        stageSelectTable.add(stage3.getButton()).width(760).height(95).pad(12);
+        stageSelectTable.row();
+        stageSelectTable.add(sandbox.getButton()).width(760).height(95).pad(12);
         stageSelectTable.row();
         stageSelectTable.setFillParent(true);
     }
