@@ -104,98 +104,78 @@ subgraph group_runtime["Game Runtime"]
   node_launcher["Desktop Launcher<br/>[Main.java]"]
   node_game["Game Loop<br/>[Game.java]"]
   node_settings["Game Settings<br/>[GameSettings.java]"]
-  node_save["Save Data<br/>[SaveData.java]"]
   node_audio["Audio Manager<br/>[AudioManager.java]"]
+  node_save[("Save Data<br/>[SaveData.java]")]
 end
 
-subgraph group_screens["Menus And Controls"]
-  node_menu["Main Menu<br/>[MainMenuUI.java]"]
+subgraph group_menus["Menus And Controls"]
+  node_mainmenu["Main Menu<br/>[MainMenuUI.java]"]
   node_stage_select["Stage Select<br/>[StageSelectUI.java]"]
   node_library["Content Library<br/>[LibraryUI.java]"]
-  node_ingame_ui["In-Game UI<br/>[InGameUI.java]"]
   node_input["Input Handler<br/>[InputHandler.java]"]
+  node_ingame["In-Game UI<br/>[InGameUI.java]"]
   node_camera["Camera Controls<br/>[CamControls.java]"]
   node_pause["Pause Controller"]
   node_results["Stage Results"]
 end
 
-subgraph group_gameplay["Traffic Gameplay"]
-  node_stage_builder["Stage Builder<br/>[GameStage.java]"]
-  node_node_family["Network Nodes"]
-  node_connection["Connections<br/>[Connection.java]"]
-  node_user["Simulated Users<br/>[User.java]"]
-  node_question["Error Questions<br/>[Question.java]"]
-  node_node_support["Node Question UI<br/>[NodeSupport.java]"]
+subgraph group_traffic["Traffic Simulation"]
+  node_stage_engine["Stage Engine<br/>[GameStage.java]"]
+  node_nodes["Network Nodes"]
+  node_connections["Traffic Connections<br/>[Connection.java]"]
+  node_users["Simulated Users<br/>[User.java]"]
+  node_questions["Debug Questions<br/>[Question.java]"]
 end
 
-subgraph group_content["Stages And Content"]
-  node_cutscene["Cutscene Builder"]
-  node_tutorial["Tutorial Stage<br/>[TutorialStage.java]"]
-  node_stage_content["Game Stages"]
-  node_question_bank["Question Content"]
+subgraph group_stages["Stages And Progress"]
+  node_stage_content["Stage Content"]
+  node_cutscenes["Cutscene Builder"]
 end
 
 node_player(("Player"))
 
 node_player -->|"starts"| node_launcher
 node_launcher -->|"launches"| node_game
-node_game -->|"creates"| node_menu
-node_game -->|"creates"| node_ingame_ui
+node_game -->|"creates"| node_mainmenu
+node_game -->|"creates"| node_ingame
 node_game -->|"registers"| node_input
 node_game -->|"uses"| node_camera
 node_game -->|"uses"| node_pause
 node_game -->|"uses"| node_results
-node_game -->|"starts"| node_stage_builder
+node_game -->|"starts"| node_stage_engine
 node_game -->|"uses"| node_audio
-node_menu -->|"opens"| node_stage_select
-node_menu -->|"opens"| node_library
-node_menu -->|"uses"| node_settings
-node_menu -->|"controls"| node_audio
-node_input -->|"controls"| node_ingame_ui
-node_input -->|"controls"| node_camera
-node_input -->|"edits"| node_stage_builder
-node_stage_select -.->|"selects"| node_stage_content
-node_stage_builder -->|"updates"| node_node_family
-node_stage_builder -->|"manages"| node_connection
-node_stage_builder -->|"tracks"| node_user
-node_node_family -->|"processes"| node_user
-node_node_family -->|"presents"| node_question
-node_node_family -->|"delegates"| node_node_support
-node_connection -->|"transports"| node_user
-node_ingame_ui -->|"reads"| node_stage_builder
-node_ingame_ui -->|"controls"| node_node_family
-node_library -->|"documents"| node_node_family
-node_library -->|"documents"| node_connection
-node_tutorial -->|"guides"| node_stage_builder
-node_tutorial -.->|"uses"| node_cutscene
-node_stage_content -->|"extends"| node_stage_builder
-node_stage_builder -->|"uses"| node_save
-node_question -.->|"loads"| node_question_bank
-node_game -->|"creates"| node_stage_content
+node_mainmenu -->|"opens"| node_stage_select
+node_mainmenu -->|"opens"| node_library
+node_mainmenu -.->|"configures"| node_settings
+node_stage_select -->|"selects"| node_stage_content
+node_stage_engine -->|"updates"| node_nodes
+node_stage_engine -->|"manages"| node_connections
+node_stage_engine -->|"tracks"| node_users
+node_nodes -->|"presents"| node_questions
+node_stage_content -->|"extends"| node_stage_engine
+node_stage_content -->|"uses"| node_cutscenes
+node_stage_engine -.->|"records progress"| node_save
 
 click node_launcher "https://github.com/qlychn/an-error-caused-a-bottleneck-/blob/main/src/Main.java"
 click node_game "https://github.com/qlychn/an-error-caused-a-bottleneck-/blob/main/src/scripts/game/Game.java"
 click node_settings "https://github.com/qlychn/an-error-caused-a-bottleneck-/blob/main/src/scripts/game/GameSettings.java"
-click node_save "https://github.com/qlychn/an-error-caused-a-bottleneck-/blob/main/src/scripts/game/SaveData.java"
 click node_audio "https://github.com/qlychn/an-error-caused-a-bottleneck-/blob/main/src/scripts/game/AudioManager.java"
-click node_menu "https://github.com/qlychn/an-error-caused-a-bottleneck-/blob/main/src/scripts/control/MainMenuUI.java"
+click node_save "https://github.com/qlychn/an-error-caused-a-bottleneck-/blob/main/src/scripts/game/SaveData.java"
+click node_mainmenu "https://github.com/qlychn/an-error-caused-a-bottleneck-/blob/main/src/scripts/control/MainMenuUI.java"
 click node_stage_select "https://github.com/qlychn/an-error-caused-a-bottleneck-/blob/main/src/scripts/control/StageSelectUI.java"
 click node_library "https://github.com/qlychn/an-error-caused-a-bottleneck-/blob/main/src/scripts/control/LibraryUI.java"
-click node_ingame_ui "https://github.com/qlychn/an-error-caused-a-bottleneck-/blob/main/src/scripts/control/InGameUI.java"
 click node_input "https://github.com/qlychn/an-error-caused-a-bottleneck-/blob/main/src/scripts/control/InputHandler.java"
+click node_ingame "https://github.com/qlychn/an-error-caused-a-bottleneck-/blob/main/src/scripts/control/InGameUI.java"
 click node_camera "https://github.com/qlychn/an-error-caused-a-bottleneck-/blob/main/src/scripts/control/CamControls.java"
 click node_pause "https://github.com/qlychn/an-error-caused-a-bottleneck-/blob/main/src/scripts/control/StagePauseController.java"
 click node_results "https://github.com/qlychn/an-error-caused-a-bottleneck-/blob/main/src/scripts/control/StageResultController.java"
-click node_stage_builder "https://github.com/qlychn/an-error-caused-a-bottleneck-/blob/main/src/scripts/builders/GameStage.java"
-click node_node_family "https://github.com/qlychn/an-error-caused-a-bottleneck-/tree/main/src/scripts/game/gameObjects/Node"
-click node_connection "https://github.com/qlychn/an-error-caused-a-bottleneck-/blob/main/src/scripts/game/gameObjects/Connection.java"
-click node_user "https://github.com/qlychn/an-error-caused-a-bottleneck-/blob/main/src/scripts/game/gameObjects/User.java"
-click node_question "https://github.com/qlychn/an-error-caused-a-bottleneck-/blob/main/src/scripts/game/gameObjects/Question.java"
-click node_node_support "https://github.com/qlychn/an-error-caused-a-bottleneck-/blob/main/src/scripts/game/gameObjects/Node/NodeSupport.java"
-click node_cutscene "https://github.com/qlychn/an-error-caused-a-bottleneck-/blob/main/src/scripts/builders/cutsceneBuilder.java"
-click node_tutorial "https://github.com/qlychn/an-error-caused-a-bottleneck-/blob/main/src/scripts/stages/TutorialStage.java"
+click node_stage_engine "https://github.com/qlychn/an-error-caused-a-bottleneck-/blob/main/src/scripts/builders/GameStage.java"
+click node_nodes "https://github.com/qlychn/an-error-caused-a-bottleneck-/tree/main/src/scripts/game/gameObjects/Node"
+click node_connections "https://github.com/qlychn/an-error-caused-a-bottleneck-/blob/main/src/scripts/game/gameObjects/Connection.java"
+click node_users "https://github.com/qlychn/an-error-caused-a-bottleneck-/blob/main/src/scripts/game/gameObjects/User.java"
+click node_questions "https://github.com/qlychn/an-error-caused-a-bottleneck-/blob/main/src/scripts/game/gameObjects/Question.java"
 click node_stage_content "https://github.com/qlychn/an-error-caused-a-bottleneck-/tree/main/src/scripts/stages"
-click node_question_bank "https://github.com/qlychn/an-error-caused-a-bottleneck-/tree/main/src/scripts/builders/questions"
+click node_cutscenes "https://github.com/qlychn/an-error-caused-a-bottleneck-/blob/main/src/scripts/builders/cutsceneBuilder.java"
 
 classDef toneNeutral fill:#f8fafc,stroke:#334155,stroke-width:1.5px,color:#0f172a
 classDef toneBlue fill:#dbeafe,stroke:#2563eb,stroke-width:1.5px,color:#172554
@@ -204,10 +184,10 @@ classDef toneMint fill:#dcfce7,stroke:#16a34a,stroke-width:1.5px,color:#14532d
 classDef toneRose fill:#ffe4e6,stroke:#e11d48,stroke-width:1.5px,color:#881337
 classDef toneIndigo fill:#e0e7ff,stroke:#4f46e5,stroke-width:1.5px,color:#312e81
 classDef toneTeal fill:#ccfbf1,stroke:#0f766e,stroke-width:1.5px,color:#134e4a
-class node_launcher,node_game,node_settings,node_save,node_audio toneBlue
-class node_menu,node_stage_select,node_library,node_ingame_ui,node_input,node_camera,node_pause,node_results toneAmber
-class node_stage_builder,node_node_family,node_connection,node_user,node_question,node_node_support toneMint
-class node_cutscene,node_tutorial,node_stage_content,node_question_bank toneRose
+class node_launcher,node_game,node_settings,node_audio,node_save toneBlue
+class node_mainmenu,node_stage_select,node_library,node_input,node_ingame,node_camera,node_pause,node_results toneAmber
+class node_stage_engine,node_nodes,node_connections,node_users,node_questions toneMint
+class node_stage_content,node_cutscenes toneRose
 class node_player toneIndigo
 ```
 
