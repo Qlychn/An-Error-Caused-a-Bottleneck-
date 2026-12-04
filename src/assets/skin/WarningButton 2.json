@@ -1,0 +1,9 @@
+{
+com.badlogic.gdx.scenes.scene2d.ui.ImageButton$ImageButtonStyle: {
+	default: {
+		imageUp: WarningButtonUp
+		imageDown: WarningButtonDown
+		imageDisabled: WarningButtonInactive
+	}
+}
+}
