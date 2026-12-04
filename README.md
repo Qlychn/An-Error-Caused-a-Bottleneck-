@@ -245,7 +245,7 @@ placeholderNode.png, questionBox.png, etc.)
   <tr>
     <td align="center" width="33%"><b>[Qlychn]</b><br>[Project Leader &amp; Lead Programmer]<br><br><a href="https://github.com/Qlychn"><img src="https://img.shields.io/badge/GITHUB-Qlychn-0d5706?style=for-the-badge&amp;logo=github&amp;logoColor=white&labelColor=5e1287" alt="GitHub: Qlychn"></a></td>
     <td align="center" width="33%"><b>[Frog / Enokii]</b><br>[Programmer]<br><br><a href="https://github.com/Haru-Mb"><img src="https://img.shields.io/badge/GITHUB-Harukii-0d5706?style=for-the-badge&logo=github&logoColor=white&labelColor=5e1287" alt="GitHub: Harukii"></a></td>
-    <td align="center" width="33%"><b>[Alcor / Hoe]</b><br>[Programmer]<br><br><a href="https://github.com/Planetary-hub"><img src="https://img.shields.io/badge/GITHUB-Alcor-0d5706?style=for-the-badge&amp;logo=github&amp;logoColor=white&labelColor=5e1287" alt="GitHub: Alcor"></a></td>
+    <td align="center" width="33%"><b>[Alcor / Honse]</b><br>[Programmer]<br><br><a href="https://github.com/Planetary-hub"><img src="https://img.shields.io/badge/GITHUB-Alcor-0d5706?style=for-the-badge&amp;logo=github&amp;logoColor=white&labelColor=5e1287" alt="GitHub: Alcor"></a></td>
   </tr>
 </table>
 
