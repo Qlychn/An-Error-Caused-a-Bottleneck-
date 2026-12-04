@@ -35,12 +35,12 @@ public class Stage3 extends GameStage {
     @Override
     protected void setupDefaultBarAndLimits() {
         super.setupDefaultBarAndLimits();
-        setNodeLimit("Onboarding", 1);
-        setNodeLimit("Offboarding", 1);
-        setNodeLimit("Router", 2);
-        setNodeLimit("Monitor", 1);
-        setNodeLimit("Validator", 1);
-        setNodeLimit("ServiceNode", 1);
+        setNodeLimit("Onboarding", 999);
+        setNodeLimit("Offboarding", 999);
+        setNodeLimit("Router", 999);
+        setNodeLimit("Monitor", 999);
+        setNodeLimit("Validator", 999);
+        setNodeLimit("ServiceNode", 999);
     }
 
     @Override

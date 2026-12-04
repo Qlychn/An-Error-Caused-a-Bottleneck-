@@ -346,7 +346,7 @@ public class InGameUI {
 
         for (int i = 0; i < GameStage.NODE_BAR_SLOTS; i++) {
             final int slotIndex = i;
-            final Label keyLbl = new Label(HOTKEY_LABELS[i], new Label.LabelStyle(uiFont, new Color(1f, 0.9f, 0.4f, 1f)));
+            final Label keyLbl = new Label(i < HOTKEY_LABELS.length ? HOTKEY_LABELS[i] : "", new Label.LabelStyle(uiFont, new Color(1f, 0.9f, 0.4f, 1f)));
             keyLbl.setFontScale(0.9f);
             keyLbl.setTouchable(Touchable.disabled);
             keyLbl.pack();

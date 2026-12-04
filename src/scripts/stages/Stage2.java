@@ -9,7 +9,7 @@ import scripts.game.gameObjects.User;
 
 public class Stage2 extends GameStage {
 
-    public static final int TARGET_SCORE = 25000;
+    public static final int TARGET_SCORE = 250000;
     public static final int MAX_FREE_USERS = 20;
     public static final float SPAWN_INTERVAL = 0.2f;
     public static final float TIME_LIMIT_SECONDS = 180f;
@@ -36,14 +36,14 @@ public class Stage2 extends GameStage {
     @Override
     protected void setupDefaultBarAndLimits() {
         super.setupDefaultBarAndLimits();
-        setNodeLimit("Onboarding", 1);
-        setNodeLimit("Offboarding", 1);
-        setNodeLimit("Router", 2);
-        setNodeLimit("Validator", 1);
-        setNodeLimit("Monitor", 1);
-        setNodeLimit("ServiceNode", 1);
+        setNodeLimit("Onboarding", 999);
+        setNodeLimit("Offboarding", 999);
+        setNodeLimit("Router", 999);
+        setNodeLimit("Validator", 999);
+        setNodeLimit("Monitor", 999);
+        setNodeLimit("ServiceNode", 999);
         setNodeLimit("Tower", 1);
-        setNodeLimit("ExtractNode", 1);
+        setNodeLimit("ExtractNode", 999);
     }
 
     @Override

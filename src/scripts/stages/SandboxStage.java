@@ -35,7 +35,7 @@ public class SandboxStage extends GameStage {
         setNodeLimit("Validator", 999);
         setNodeLimit("Monitor", 999);
         setNodeLimit("ServiceNode", 999);
-        setNodeLimit("Tower", 999);
+        setNodeLimit("Tower", 1);
         setNodeLimit("ExtractNode", 999);
     }
 

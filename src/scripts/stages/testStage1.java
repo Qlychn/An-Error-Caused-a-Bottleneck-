@@ -31,8 +31,8 @@ public class testStage1 extends GameStage {
     @Override
     protected void setupDefaultBarAndLimits() {
         super.setupDefaultBarAndLimits();
-        setNodeLimit("Onboarding", 1);
-        setNodeLimit("Offboarding", 1);
+        setNodeLimit("Onboarding", 999);
+        setNodeLimit("Offboarding", 999);
     }
 
     // Called when the stage loads: resets state, then schedules everything that happens during the run

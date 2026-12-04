@@ -7,6 +7,7 @@ import com.badlogic.gdx.math.Vector2;
 import java.util.HashMap;
 import java.util.Map;
 import scripts.game.gameObjects.Connection;
+import scripts.game.gameObjects.User;
 
 public class RouterNode extends Node {
 
@@ -15,15 +16,22 @@ public class RouterNode extends Node {
         SPECIFIC
     }
 
-    /** The 2 things that travel on connections right now. */
+    /** Things that can travel on connections. */
     public enum FilterItem {
         USER("User"),
-        DATA_BLOCK("Data Block");
+        DATA_BLOCK("Data Block"),
+        STANDARD_USER("Standard"),
+        VERIFIED_USER("Verified"),
+        QUARANTINED_USER("Quarantined");
 
         public final String label;
 
         FilterItem(String label) {
             this.label = label;
+        }
+
+        public boolean isUserType() {
+            return this == STANDARD_USER || this == VERIFIED_USER || this == QUARANTINED_USER;
         }
     }
 
@@ -33,6 +41,10 @@ public class RouterNode extends Node {
     private static final Color SLOT_BG = new Color(0.16f, 0.16f, 0.18f, 0.9f);
     private static final Color SLOT_SELECTED_BG = new Color(0.32f, 0.24f, 0.06f, 0.95f);
     private static final Color BUTTON_BG = new Color(0f, 0f, 0f, 0.78f);
+
+    private static final Color COLOR_STANDARD = new Color(0.55f, 0.8f, 1f, 1f);
+    private static final Color COLOR_VERIFIED = new Color(0.35f, 0.9f, 0.4f, 1f);
+    private static final Color COLOR_QUARANTINED = new Color(1f, 0.25f, 0.25f, 1f);
 
     private Mode mode = Mode.EVEN;
     private int evenCursor = 0;
@@ -52,6 +64,12 @@ public class RouterNode extends Node {
     public RouterNode(int x, int y, Vector2 bound, float processRate, float maxThroughput, float stability, int userCapacity) {
         super(x, y, bound, processRate, maxThroughput, stability, userCapacity);
         setNodeType("Router");
+    }
+
+    // Routers are pass-through: data blocks route through them but are not consumed here
+    @Override
+    public boolean canAcceptDataBlock() {
+        return true;
     }
 
     public Mode getMode() {
@@ -93,14 +111,24 @@ public class RouterNode extends Node {
         }
     }
 
-    public boolean allowsUser(Connection conn) {
+    public boolean allowsUser(Connection conn, User u) {
         if (mode == Mode.EVEN) return true;
-        return getFilterFor(conn) == FilterItem.USER;
+        FilterItem f = getFilterFor(conn);
+        if (f == null) return true; // no filter = both pass
+        if (f == FilterItem.USER) return true; // any user
+        if (u == null) return false;
+        String type = u.getValidatedType();
+        if (f == FilterItem.STANDARD_USER) return "Standard".equals(type);
+        if (f == FilterItem.VERIFIED_USER) return "Verified".equals(type);
+        if (f == FilterItem.QUARANTINED_USER) return "Quarantined".equals(type);
+        return false;
     }
 
     public boolean allowsDataBlock(Connection conn) {
         if (mode == Mode.EVEN) return true;
-        return getFilterFor(conn) == FilterItem.DATA_BLOCK;
+        FilterItem f = getFilterFor(conn);
+        if (f == null) return true;
+        return f == FilterItem.DATA_BLOCK;
     }
 
     /** Opens the 2-item selector grid for a connection attached to this router. */
@@ -191,7 +219,7 @@ public class RouterNode extends Node {
                 left + w / 2f, modeBottom() + h / 2f, textH, accent);
     }
 
-    /** Draws the Mindustry-style translucent grid showing the 2 conveyor items. */
+    /** Draws the Mindustry-style translucent grid showing the filter items. */
     public void drawFilterMenu(SpriteBatch batch, Texture userTex, Texture dataBlockTex) {
         if (!isEditingConnection()) return;
         FilterItem[] items = FilterItem.values();
@@ -221,15 +249,34 @@ public class RouterNode extends Node {
                 drawOverlayRect(batch, sx + s - b, bottomY, b, s, MODE_SPECIFIC_COLOR);
             }
 
-            Texture icon = (item == FilterItem.USER) ? userTex : dataBlockTex;
+            Color col = null;
+            Texture icon = null;
+            switch (item) {
+                case USER:
+                    icon = userTex;
+                    break;
+                case DATA_BLOCK:
+                    icon = dataBlockTex;
+                    break;
+                case STANDARD_USER:
+                    col = COLOR_STANDARD;
+                    break;
+                case VERIFIED_USER:
+                    col = COLOR_VERIFIED;
+                    break;
+                case QUARANTINED_USER:
+                    col = COLOR_QUARANTINED;
+                    break;
+            }
             float iconPad = s * 0.18f;
             float iconSize = s - 2f * iconPad;
+            batch.setColor(Color.WHITE);
             if (icon != null) {
-                batch.setColor(Color.WHITE);
                 batch.draw(icon, sx + iconPad, bottomY + iconPad, iconSize, iconSize);
+            } else if (col != null) {
+                drawOverlayRect(batch, sx + iconPad, bottomY + iconPad, iconSize, iconSize, col);
             } else {
-                Color fallbackCol = (item == FilterItem.USER) ? Color.GOLD : Color.TEAL;
-                drawOverlayRect(batch, sx + iconPad, bottomY + iconPad, iconSize, iconSize, fallbackCol);
+                drawOverlayRect(batch, sx + iconPad, bottomY + iconPad, iconSize, iconSize, Color.WHITE);
             }
         }
     }
@@ -246,13 +293,34 @@ public class RouterNode extends Node {
         drawOverlayRect(batch, midX - badgeSize / 2f - pad, midY - badgeSize / 2f - pad,
                 badgeSize + 2f * pad, badgeSize + 2f * pad, GRID_BACKDROP);
 
-        Texture icon = (filter == FilterItem.USER) ? userTex : dataBlockTex;
+        Color col = null;
+        Texture icon = null;
+        switch (filter) {
+            case USER:
+                icon = userTex;
+                break;
+            case DATA_BLOCK:
+                icon = dataBlockTex;
+                break;
+            case STANDARD_USER:
+                col = COLOR_STANDARD;
+                break;
+            case VERIFIED_USER:
+                col = COLOR_VERIFIED;
+                break;
+            case QUARANTINED_USER:
+                col = COLOR_QUARANTINED;
+                break;
+        }
         if (icon != null) {
             batch.setColor(Color.WHITE);
             batch.draw(icon, midX - badgeSize / 2f, midY - badgeSize / 2f, badgeSize, badgeSize);
+        } else if (col != null) {
+            drawOverlayRect(batch, midX - badgeSize / 2f, midY - badgeSize / 2f,
+                    badgeSize, badgeSize, col);
         } else {
             drawOverlayRect(batch, midX - badgeSize / 2f, midY - badgeSize / 2f,
-                    badgeSize, badgeSize, filter == FilterItem.USER ? Color.GOLD : Color.TEAL);
+                    badgeSize, badgeSize, Color.WHITE);
         }
     }
 }

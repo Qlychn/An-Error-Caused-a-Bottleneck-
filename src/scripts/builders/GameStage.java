@@ -173,13 +173,13 @@ public class GameStage {
     }
 
     protected void setupDefaultBarAndLimits() {
-        setNodeLimit("Onboarding", 1);
-        setNodeLimit("Offboarding", 1);
-        setNodeLimit("Validator", 1);
-        setNodeLimit("Router", 2);
+        setNodeLimit("Onboarding", 999);
+        setNodeLimit("Offboarding", 999);
+        setNodeLimit("Validator", 999);
+        setNodeLimit("Router", 999);
         setNodeLimit("Tower", 1);
-        setNodeLimit("ExtractNode", 2);
-        setNodeLimit("Monitor", 1);
+        setNodeLimit("ExtractNode", 999);
+        setNodeLimit("Monitor", 999);
 
         onboardingNode = new OnboardingNode(0f, 0f, 1.5f, 1f, 0.9f, 10, OnboardingNode.DEFAULT_RANGE);
         onboardingNode.setUserProvider(this::getActiveUsers);
@@ -1139,7 +1139,12 @@ public class GameStage {
                 if (dtBlock.progress >= 1f) {
                     dtBlock.block.setInTransit(false);
                     dIt.remove();
-                    consumeDataBlockOnTouch(dtBlock.block, dtBlock.target);
+                    if (dtBlock.target instanceof RouterNode) {
+                        // Router passes through: block stays at router to continue routing next frame
+                        dtBlock.block.setCurrentNode(dtBlock.target);
+                    } else {
+                        consumeDataBlockOnTouch(dtBlock.block, dtBlock.target);
+                    }
                 }
             }
         }
@@ -1221,7 +1226,7 @@ public class GameStage {
             for (int k = 0; k < outs.size(); k++) {
                 int idx = (start + k) % outs.size();
                 Connection c = outs.get(idx);
-                if (!router.allowsUser(c)) continue;
+                if (!router.allowsUser(c, u)) continue;
                 Node target = c.targetFrom(router);
                 if (!canForward(router, u, c, target)) continue;
                 if (!router.removeUser(u)) continue;
@@ -1306,10 +1311,20 @@ public class GameStage {
             drawArrow(batch, c, e, upp);
             drawTransit(batch, c, e);
             drawDataTransit(batch, c, e);
-            drawRouterFilterBadgeIfAny(batch, c, e);
         }
         if (connectionSource != null) drawConnectionPreview(batch, upp, cursorX, cursorY);
         drawStationaryDataBlocks(batch);
+        batch.setColor(Color.WHITE);
+    }
+
+    /** Draw router filter badges on connections and open filter menus — call AFTER nodes are drawn so they appear on top. */
+    public void drawRouterOverlays(SpriteBatch batch, OrthographicCamera cam, float cursorX, float cursorY) {
+        float upp = cam.viewportWidth * cam.zoom / Math.max(1, Gdx.graphics.getWidth());
+        float[] e = new float[4];
+        for (Connection c : connections) {
+            if (!c.endpoints(e)) continue;
+            drawRouterFilterBadgeIfAny(batch, c, e);
+        }
         for (Node n : placedNodes) {
             if (n instanceof RouterNode && ((RouterNode) n).isEditingConnection()) {
                 ((RouterNode) n).drawFilterMenu(batch, userTexture(), dataBlockTexture());

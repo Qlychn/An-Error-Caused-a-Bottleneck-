@@ -282,6 +282,7 @@ public class Game implements ApplicationListener {
                     u.draw(batch); // free users, including ones drifting toward a node
                 }
             }
+            activeStage.drawRouterOverlays(batch, playCamera, cursorWorld.x, cursorWorld.y); // router badges/menus on top of nodes
             activeStage.drawConnectionMenu(batch); // connection options render above everything else
             batch.end();
         } else if (menuDemoStage != null && !isStagePaused()) {
