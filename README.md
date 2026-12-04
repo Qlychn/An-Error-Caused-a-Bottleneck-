@@ -4,7 +4,7 @@
 
 A Java game built with **libGDX** where you route simulated user traffic across network nodes while diagnosing and fixing Java and OOP errors before load spikes and bottlenecks drag down your system rating.
 
-> **Note:** This is a school project made for **OOP 101 (CS-2102)** by Team 5, **Loafcode**.
+> **Note:** This is a school project made for OOP 101 by Team 5, **Loafcode**.
 
 ## ⋆⟢  Features
 
